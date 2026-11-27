@@ -179,7 +179,7 @@ def create_document():
     run_tag.font.bold = True
     run_tag.font.color.rgb = SECONDARY_COLOR
     
-    run_title = p_proj.add_run("YALLA NESHTAGHAL\n(يلا نشتغل)\n")
+    run_title = p_proj.add_run("MASARAK\n(مسارك)\n")
     run_title.font.size = Pt(30)
     run_title.font.bold = True
     run_title.font.color.rgb = PRIMARY_COLOR
@@ -286,9 +286,9 @@ def create_document():
         "time-to-hire delays and sub-optimal hiring decisions."
     )
     doc.add_paragraph(
-        "The 'Yalla Neshtaghal' (يلا نشتغل) platform is engineered as an intelligent, end-to-end recruitment and career development "
+        "The 'Masarak' (مسارك) platform is engineered as an intelligent, end-to-end recruitment and career development "
         "ecosystem that bridges the critical gap between emerging talent and industry demand. Developed as a graduation project "
-        "within the Faculty of Computers and Artificial Intelligence at Benha University, Yalla Neshtaghal transcends the limitations "
+        "within the Faculty of Computers and Artificial Intelligence at Benha University, Masarak transcends the limitations "
         "of traditional keyword-based job boards. By synthesizing automated multi-platform web aggregation, deep natural language "
         "processing (NLP), dense vector embeddings, and an innovative mathematical Seniority Gating mechanism, the platform delivers "
         "context-aware, highly personalized job recommendations while actively diagnosing candidate skill deficiencies."
@@ -296,7 +296,7 @@ def create_document():
 
     add_h2("1.2 Core Data Technologies")
     doc.add_paragraph(
-        "The technical foundation of Yalla Neshtaghal is constructed upon four core technological pillars:"
+        "The technical foundation of Masarak is constructed upon four core technological pillars:"
     )
     doc.add_paragraph(
         "• Natural Language Processing (NLP): Multi-layer information extraction utilizing spaCy Named Entity Recognition (NER), "
@@ -359,9 +359,9 @@ def create_document():
         "agile rivals who offer rapid feedback cycles."
     )
 
-    add_h2("2.4 The Yalla Neshtaghal Solution Architecture")
+    add_h2("2.4 The Masarak Solution Architecture")
     doc.add_paragraph(
-        "Yalla Neshtaghal introduces a holistic, bidirectional solution designed to optimize the hiring lifecycle for both cohorts:"
+        "Masarak introduces a holistic, bidirectional solution designed to optimize the hiring lifecycle for both cohorts:"
     )
     
     sol_table = doc.add_table(rows=1, cols=3)
@@ -414,13 +414,13 @@ def create_document():
     
     add_h2("4.1 Industry Benchmark Overview")
     doc.add_paragraph(
-        "To validate the market viability and technical superiority of Yalla Neshtaghal, an exhaustive comparative evaluation "
+        "To validate the market viability and technical superiority of Masarak, an exhaustive comparative evaluation "
         "was executed against the five dominant recruitment solutions in the Middle East and global software hiring markets: "
         "LinkedIn, Wuzzuf, Indeed, Glassdoor, and Bayt."
     )
 
     comp_table = doc.add_table(rows=1, cols=7)
-    comp_headers = ["Capability Dimension", "Yalla Neshtaghal", "LinkedIn", "Wuzzuf", "Indeed", "Glassdoor", "Bayt"]
+    comp_headers = ["Capability Dimension", "Masarak", "LinkedIn", "Wuzzuf", "Indeed", "Glassdoor", "Bayt"]
     comp_data = [
         ("Job Sources", "Multi-Platform Aggregated", "Single Platform", "Single Platform", "Single Platform", "Single Platform", "Single Platform"),
         ("Application Ingestion", "Internal + External Links", "Internal Only", "Internal Only", "Internal Only", "Internal Only", "Internal Only"),
@@ -439,7 +439,7 @@ def create_document():
     add_h2("4.2 Key Differentiators")
     doc.add_paragraph(
         "While incumbent platforms operate as passive databases monetizing candidate data or paywalling basic analytics, "
-        "Yalla Neshtaghal operates as an active career accelerator. The synthesis of multi-source job crawling, open-source exposure, "
+        "Masarak operates as an active career accelerator. The synthesis of multi-source job crawling, open-source exposure, "
         "and mathematically bounded seniority protection represents an unprecedented leap in recruitment democratization."
     )
 
@@ -471,7 +471,7 @@ def create_document():
     add_h2("5.3 Stealth & Anti-Bot Evasion Mechanisms")
     doc.add_paragraph(
         "Enterprise platforms enforce rigorous anti-scraping countermeasures (Cloudflare Turnstile, PerimeterX, user-agent blacklists). "
-        "To ensure continuous service uptime, Yalla Neshtaghal integrates three stealth defense tiers:\n"
+        "To ensure continuous service uptime, Masarak integrates three stealth defense tiers:\n"
         "1. Identity Rotation: A dynamic pool of 11 distinct, verified browser User-Agent headers encompassing modern Chrome, Safari, and Firefox builds.\n"
         "2. Randomized Adaptive Delays: Human-like interaction timing introducing randomized jitter intervals between 2.0 and 10.0 seconds between page navigations.\n"
         "3. Stealth Fingerprint Masking: Puppeteer-extra-plugin-stealth overrides that neutralize navigator.webdriver flags, spoof WebGL vendor signatures, "
@@ -492,7 +492,7 @@ def create_document():
 
     add_h2("5.5 Data Cleansing & Dead Job Purge Lifecycle")
     doc.add_paragraph(
-        "Raw scrapers frequently ingest expired, duplicate, or phantom listings. Yalla Neshtaghal implements an automated data maintenance "
+        "Raw scrapers frequently ingest expired, duplicate, or phantom listings. Masarak implements an automated data maintenance "
         "routine that validates HTTP status codes and checks for 'Job Closed' or 'Position Filled' UI markers. During the active validation "
         "sprint, all dead listings were systematically purged, resulting in a verified, active corpus of 2,544 vetted software jobs linked "
         "to 8,828 relational skill entities."
@@ -552,7 +552,7 @@ def create_document():
 
     add_h2("6.3 Semantic Job Matching & Seniority Gating Engine")
     doc.add_paragraph(
-        "A major breakthrough of Yalla Neshtaghal is the mathematical resolution of Seniority Bleed—a common flaw where junior candidates "
+        "A major breakthrough of Masarak is the mathematical resolution of Seniority Bleed—a common flaw where junior candidates "
         "are recommended Senior or Lead roles merely because of shared keyword mentions (e.g., 'Python')."
     )
     doc.add_paragraph(
@@ -580,7 +580,7 @@ def create_document():
     
     add_h2("7.1 Enterprise Microservice Architecture")
     doc.add_paragraph(
-        "Yalla Neshtaghal is engineered as a decoupled, multi-tiered distributed system designed for horizontal scalability, "
+        "Masarak is engineered as a decoupled, multi-tiered distributed system designed for horizontal scalability, "
         "fault isolation, and rapid service deployment. The architecture consists of four distinct operational layers:\n"
         "1. Client Layer: Cross-platform user interfaces encompassing a responsive Web application (React / Next.js) and a native Mobile app (Flutter).\n"
         "2. API Gateway & Business Layer (.NET Core Web API): Serves as the central security and orchestration gateway, handling JWT identity, "
@@ -660,7 +660,7 @@ def create_document():
     
     add_h2("8.1 Jobseeker Experience Flow")
     doc.add_paragraph(
-        "The candidate journey within Yalla Neshtaghal is engineered for maximum transparency and career acceleration:"
+        "The candidate journey within Masarak is engineered for maximum transparency and career acceleration:"
     )
     doc.add_paragraph(
         "1. Authentication & Onboarding: Secure login with Email/Password or OAuth (Google), landing on the Candidate Overview Dashboard.\n"
@@ -699,7 +699,7 @@ def create_document():
     
     add_h2("9.1 Comprehensive Technology Matrix")
     doc.add_paragraph(
-        "The selection of the Yalla Neshtaghal technology stack was guided by strict criteria of industrial adoption, asynchronous performance, "
+        "The selection of the Masarak technology stack was guided by strict criteria of industrial adoption, asynchronous performance, "
         "computational efficiency, and multi-tier modularity."
     )
 
@@ -729,7 +729,7 @@ def create_document():
     
     add_h2("10.1 Key Engineering Bottlenecks")
     doc.add_paragraph(
-        "During the design, implementation, and empirical testing phases of Yalla Neshtaghal, several critical engineering hurdles "
+        "During the design, implementation, and empirical testing phases of Masarak, several critical engineering hurdles "
         "were encountered and systematically resolved:"
     )
 
@@ -774,7 +774,7 @@ def create_document():
     
     add_h2("11.1 Post-Graduation Evolution")
     doc.add_paragraph(
-        "The modular architecture of Yalla Neshtaghal provides an extensible foundation for subsequent enterprise enhancements:"
+        "The modular architecture of Masarak provides an extensible foundation for subsequent enterprise enhancements:"
     )
     doc.add_paragraph(
         "• AI-Powered Real-Time Voice Mock Interviews: Integrating bidirectional speech-to-text and conversational LLM agents (e.g., Gemini Live API) "
@@ -796,9 +796,9 @@ def create_document():
     
     add_h2("12.1 Project Synthesis")
     doc.add_paragraph(
-        "The 'Yalla Neshtaghal' (يلا نشتغل) platform redefines the recruitment paradigm by bridging the technological divide separating "
+        "The 'Masarak' (مسارك) platform redefines the recruitment paradigm by bridging the technological divide separating "
         "aspiring software professionals from corporate employment opportunities. Rather than functioning as a passive, keyword-restricted "
-        "job directory, Yalla Neshtaghal operates as a comprehensive, AI-driven career development ecosystem."
+        "job directory, Masarak operates as a comprehensive, AI-driven career development ecosystem."
     )
     doc.add_paragraph(
         "By successfully unifying automated multi-platform web harvesting, high-accuracy NLP resume deconstruction (99.12% F1-score), "
@@ -816,6 +816,7 @@ def create_document():
 
 if __name__ == '__main__':
     doc = create_document()
-    output_docx = r"C:\Users\ELSAKR TECH\.gemini\antigravity\scratch\ai_engine\Yalla_Neshtaghal_Graduation_Project_Documentation.docx"
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    output_docx = os.path.join(base_dir, "Masarak_Graduation_Project_Documentation.docx")
     doc.save(output_docx)
     print(f"Successfully generated DOCX at: {output_docx}")

@@ -1,12 +1,12 @@
 # 📘 الوثيقة الهندسية والتوثيق التقني الشامل لمشروع التخرج
-# 🚀 منصة "يلا نشتغل" (Yalla Neshtaghal)
+# 🚀 منصة "مسارك" (Masarak)
 ### منظومة المطابقة الوظيفية الذكية المبنية على قياس القدرة التنفيذية العملية والأنطولوجيا الهندسية
 **Autonomous AI Career Matching, Semantic Architecture & Market Intelligence System**
 
 > [!NOTE]
 > **بيانات التوثيق الرسمي للمشروع:**  
 > * **الجهة الأكاديمية:** جامعة بنها — كلية الحاسبات والذكاء الاصطناعي (Benha University — Faculty of Computers & Artificial Intelligence).  
-> * **اسم المنصة المعتمد:** يلا نشتغل (Yalla Neshtaghal).  
+> * **اسم المنصة المعتمد:** مسارك (Masarak).  
 > * **فريق التطوير والذكاء الاصطناعي:** ناصر أشرف يوسف عبد الفتاح (Naser Ashraf) وفريق العمل.  
 > * **سنة المشروع:** 2026.  
 > * **المعمارية التقنية:** Enterprise Microservices • Hybrid FTS5 Retrieval • Semantic Skill Ontology • Multi-Agent LLM Orchestration • ASP.NET Core (.NET 8) • Flutter.
@@ -39,7 +39,7 @@
 4. **تضخيم السير الذاتية دون إثبات (Lack of Proof-of-Work):** اعتماد الأنظمة على ما يكتبه المرشح في الـ PDF دون التحقق من مشاريع وأكواد برمجية حقيقية منشورة.
 5. **الوظائف الوهمية والمنتهية (Zombie Jobs):** بقاء آلاف الوظائف المغلقة معروضة لشهور على المنصات واستقبال تقديمات دون جدوى.
 
-### 1.2 الحل المقترح: منصة "يلا نشتغل" (The Proposed Solution)
+### 1.2 الحل المقترح: منصة "مسارك" (The Proposed Solution)
 بناء منظومة توظيف ذكية قائمة على **قياس القدرة التنفيذية العملية للمرشح (Practical Execution Capability)**، ترتكز على:
 * فهم المعمارية الهندسية للمشاريع المستخرجة من السي في (مثل معمارية Medallion و Snowflake و dbt).
 * شبكة معرفية للمهارات تفهم المهارات الضمنية والبدائل المتكافئة للمهارات.
@@ -51,7 +51,7 @@
 
 ## 2. المعمارية الهندسية الشاملة للنظام
 
-تم تصميم منصة "يلا نشتغل" وفق معمارية **الخدمات المصغرة (Enterprise Microservices Architecture)**، حيث تنفصل واجهات المستخدم، عن منطق الأعمال في الباك إند، عن محرك الذكاء الاصطناعي المستقل:
+تم تصميم منصة "مسارك" وفق معمارية **الخدمات المصغرة (Enterprise Microservices Architecture)**، حيث تنفصل واجهات المستخدم، عن منطق الأعمال في الباك إند، عن محرك الذكاء الاصطناعي المستقل:
 
 ```mermaid
 flowchart TD
@@ -62,7 +62,7 @@ flowchart TD
 
     subgraph Backend_Tier["⚙️ طبقة الباك إند (.NET 8 Web API)"]
         DotNetController["ASP.NET Core Controllers\n(CvController, MatchingController)"]
-        AiClient["YallaNeshtaghalAiService\n(HttpClient Client)"]
+        AiClient["MasarakAiService\n(HttpClient Client)"]
         SQLServer[("🗄️ Database\nSQL Server / PostgreSQL\n(المستخدمين، الوظائف، المطابقات)")]
     end
 
@@ -313,7 +313,7 @@ public async Task<IActionResult> UploadCv([FromForm] IFormFile file, [FromForm] 
 
 ## 11. مصفوفة المقارنة بالسوق الحالي (Market Comparison Matrix)
 
-| معيار التقييم | منصات التوظيف الحالية (LinkedIn, Wuzzuf, ATS) | منصة "يلا نشتغل" (مشروعك) |
+| معيار التقييم | منصات التوظيف الحالية (LinkedIn, Wuzzuf, ATS) | منصة "مسارك" (مشروعك) |
 | :--- | :--- | :--- |
 | **آلية المطابقة** | مطابقة كلمات حرفية (Keyword Search) تتجاهل المترادفات. | أنطولوجيا مهارات تفهم المهارات الضمنية وبدائل التقنيات. |
 | **فهم المشاريع** | تعامل المشاريع كنص عادي دون إدراك للمعمارية. | تفحص المعمارية الهندسية (Medallion, Snowflake, dbt). |
@@ -338,10 +338,10 @@ public async Task<IActionResult> UploadCv([FromForm] IFormFile file, [FromForm] 
 docker-compose up --build
 ```
 يقوم بتشغيل الحاويتين:
-1. `yalla_neshtaghal_ai_api` على البورت `8000`.
-2. `yalla_neshtaghal_ai_dashboard` على البورت `8501`.
+1. `masarak_ai_api` على البورت `8000`.
+2. `masarak_ai_dashboard` على البورت `8501`.
 
 ---
 
 > **خاتمة التوثيق:**  
-> تم فحص واختبار جميع مكونات محرك الذكاء الاصطناعي لمنصة **"يلا نشتغل"**، وهو جاهز بنسبة 100% للتكامل مع الباك إند (.NET)، وتطبيقات الموبايل (Flutter)، والعرض أمام لجان التحكيم والمناقشة.
+> تم فحص واختبار جميع مكونات محرك الذكاء الاصطناعي لمنصة **"مسارك"**، وهو جاهز بنسبة 100% للتكامل مع الباك إند (.NET)، وتطبيقات الموبايل (Flutter)، والعرض أمام لجان التحكيم والمناقشة.

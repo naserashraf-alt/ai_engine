@@ -1,10 +1,10 @@
-# 🚀 منصة "يلا نشتغل" (Yalla Neshtaghal) — Engineering Wiki & System Blueprint
+# 🚀 منصة "مسارك" (Masarak) — Engineering Wiki & System Blueprint
 ### Autonomous AI Career Matching, Semantic Architecture & Market Intelligence System
 
 > [!NOTE]
 > **وثيقة التوثيق الهندسي الشامل لمشروع التخرج (Graduation Project Master Blueprint & Notion Wiki)**  
 > **الكلية:** كلية الحاسبات والذكاء الاصطناعي — جامعة بنها (Benha University — Faculty of Computers & Artificial Intelligence)  
-> **المنصة:** يلا نشتغل (Yalla Neshtaghal)  
+> **المنصة:** مسارك (Masarak)  
 > **المعمارية الأساسية:** Hybrid Two-Stage Retrieval • Semantic Skill Ontology • Multi-Agent Career Advisory • Enterprise Microservices
 
 ---
@@ -17,7 +17,7 @@
 5. [قاموس الملفات الهندسية ومسؤولياتها (Component & File Dictionary)](#5-قاموس-الملفات-الهندسية-ومسؤولياتها)
 6. [عقود ومواصفات الـ REST API Microservice (بورت 8000)](#6-عقود-ومواصفات-الـ-rest-api-microservice)
 7. [أدلة التحقق التجريبي والتقييم العلمي (Empirical Benchmarks & Validation)](#7-أدلة-التحقق-التجريبي-والتقييم-العلمي)
-8. [مصفوفة المقارنة بالسوق الحالي (Yalla Neshtaghal vs Market)](#8-مصفوفة-المقارنة-بالسوق-الحالي)
+8. [مصفوفة المقارنة بالسوق الحالي (Masarak vs Market)](#8-مصفوفة-المقارنة-بالسوق-الحالي)
 9. [خارطة طريق الفريق والمراحل المتبقية (Team Execution Roadmap)](#9-خارطة-طريق-الفريق-والمراحل-المتبقية)
 
 ---
@@ -34,7 +34,7 @@ flowchart TD
 
     subgraph Core_Backend["⚙️ طبقة الباك إند (.NET 8 Web API / NestJS)"]
         DotNetAPI["ASP.NET Core REST API Controller\n(Port 5000 / 7000)"]
-        DotNetService["YallaNeshtaghalAiService\n(HttpClient Client)"]
+        DotNetService["MasarakAiService\n(HttpClient Client)"]
         DB_Relational[("🗄️ Database\nSQL Server / PostgreSQL\n(Users, Profiles, Jobs, Matches)")]
     end
 
@@ -245,11 +245,11 @@ ai_engine/
 
 ---
 
-## 8. مصفوفة المقارنة بالسوق الحالي (Yalla Neshtaghal vs Market)
+## 8. مصفوفة المقارنة بالسوق الحالي (Masarak vs Market)
 
 ```
 ┌─────────────────────────────────┬─────────────────────────────────┬─────────────────────────────────┐
-│ وجه المقارنة                    │ أنظمة التوظيف الحالية (LinkedIn)│ منصة "يلا نشتغل" (مشروعك)       │
+│ وجه المقارنة                    │ أنظمة التوظيف الحالية (LinkedIn)│ منصة "مسارك" (مشروعك)       │
 ├─────────────────────────────────┼─────────────────────────────────┼─────────────────────────────────┤
 │ آلية المطابقة                    │ مطابقة كلمات سطحية (Keyword)    │ أنطولوجيا مهارات دلالية ذكية     │
 │ فهم المشاريع والمعمارية          │ تتجاهل تفاصيل ومعمارية المشاريع │ تفحص معمارية Medallion و dbt    │
@@ -266,10 +266,10 @@ ai_engine/
 
 ```mermaid
 gantt
-    title جدول تسليم وتكامل مشروع يلا نشتغل
+    title جدول تسليم وتكامل مشروع مسارك
     dateFormat  YYYY-MM-DD
     section المرحلة 1: الباك إند
-    ربط YallaNeshtaghalAiService بـ .NET :active, p1_1, 2026-11-15, 3d
+    ربط MasarakAiService بـ .NET :active, p1_1, 2026-11-15, 3d
     إنشاء مسارات رفع السي في والمطابقة : p1_2, after p1_1, 3d
     اختبار التكامل وحفظ البيانات في SQL : p1_3, after p1_2, 2d
 

@@ -100,20 +100,20 @@ webhook_client: Optional[CareerkWebhookClient] = None
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global extractor, matcher, agent, db, webhook_client
-    print("🚀 [FastAPI] Initializing يلا نشتغل (Yalla Neshtaghal) AI Engine Microservice...")
+    print("🚀 [FastAPI] Initializing منصة مسارك (Masarak) AI Engine Microservice...")
     extractor = AIExtractor()
     matcher = JobMatcher()
     agent = CareerAdvisorAgent()
     db = JobsDatabase(DB_PATH)
     webhook_client = CareerkWebhookClient()
-    print("✅ [FastAPI] يلا نشتغل AI Engine Microservice is ready on port 8000!")
+    print("✅ [FastAPI] منصة مسارك AI Engine Microservice is ready on port 8000!")
     yield
-    print("🛑 [FastAPI] Shutting down يلا نشتغل AI Engine Microservice...")
+    print("🛑 [FastAPI] Shutting down منصة مسارك AI Engine Microservice...")
 
 
 app = FastAPI(
-    title="يلا نشتغل (Yalla Neshtaghal) AI Engine Microservice",
-    description="State-of-the-art AI CV Extraction & Hybrid Job Matching API for منصة يلا نشتغل (Yalla Neshtaghal)",
+    title="منصة مسارك (Masarak) AI Engine Microservice",
+    description="State-of-the-art AI CV Extraction & Hybrid Job Matching API for منصة مسارك (Masarak)",
     version="2.0.0",
     lifespan=lifespan
 )
@@ -197,8 +197,8 @@ def health_check():
     total_jobs = db.get_total_count() if db else 0
     return {
         "status": "healthy",
-        "service": "yalla_neshtaghal_ai_engine",
-        "platform": "يلا نشتغل (Yalla Neshtaghal)",
+        "service": "masarak_ai_engine",
+        "platform": "منصة مسارك (Masarak)",
         "version": "2.0.0",
         "indexed_jobs_count": total_jobs,
         "timestamp": datetime.now(timezone.utc).isoformat()

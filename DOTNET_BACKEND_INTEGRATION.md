@@ -1,5 +1,5 @@
 # دليل التكامل الشامل لمطور الباك إند (.NET Backend Integration Guide)
-## منصة يلا نشتغل (Yalla Neshtaghal) — AI Engine Microservice Integration
+## منصة مسارك (Masarak) — AI Engine Microservice Integration
 
 > **موجه إلى:** مهندس الباك إند (.NET / ASP.NET Core)  
 > **خدمة الذكاء الاصطناعي:** تعمل كـ REST API Microservice على البورت `http://localhost:8000`  
@@ -13,7 +13,7 @@
 flowchart LR
     Client["📱 Flutter Mobile / 💻 Web"] -->|REST API + JWT| DotNet["⚙️ ASP.NET Core Web API"]
     DotNet <--> DB[("قاعدة البيانات\nSQL Server / PostgreSQL")]
-    DotNet -->|HTTP POST| AIEngine["🚀 Yalla Neshtaghal AI Microservice\n(FastAPI :8000)"]
+    DotNet -->|HTTP POST| AIEngine["🚀 Masarak AI Microservice\n(FastAPI :8000)"]
     AIEngine -.->|Webhook Callback\nإشعار اكتمال المطابقة| DotNet
 ```
 
@@ -42,7 +42,7 @@ flowchart LR
 ```csharp
 using System.Text.Json.Serialization;
 
-namespace YallaNeshtaghal.Api.DTOs.AiEngine;
+namespace Masarak.Api.DTOs.AiEngine;
 
 // --- 1. CV Parsing DTOs ---
 public class ParseCvRequestDto
@@ -254,17 +254,17 @@ public class GitHubVerificationReportDto
 
 ---
 
-## 4. خدمة الاتصال في C# (`Services/YallaNeshtaghalAiService.cs`)
+## 4. خدمة الاتصال في C# (`Services/MasarakAiService.cs`)
 
-قم بإنشاء `Services/YallaNeshtaghalAiService.cs`:
+قم بإنشاء `Services/MasarakAiService.cs`:
 
 ```csharp
 using System.Net.Http.Json;
-using YallaNeshtaghal.Api.DTOs.AiEngine;
+using Masarak.Api.DTOs.AiEngine;
 
-namespace YallaNeshtaghal.Api.Services;
+namespace Masarak.Api.Services;
 
-public interface IYallaNeshtaghalAiService
+public interface IMasarakAiService
 {
     Task<NlpParseCvResponseDto?> ParseCvAsync(string fileUrlOrPath, string jobSeekerId);
     Task<bool> TriggerJobSeekerMatchingAsync(string jobSeekerId, int lookbackDays = 30);
@@ -273,12 +273,12 @@ public interface IYallaNeshtaghalAiService
     Task<GitHubVerificationReportDto?> VerifyGitHubAsync(string githubUrl, List<string> claimedSkills);
 }
 
-public class YallaNeshtaghalAiService : IYallaNeshtaghalAiService
+public class MasarakAiService : IMasarakAiService
 {
     private readonly HttpClient _httpClient;
-    private readonly ILogger<YallaNeshtaghalAiService> _logger;
+    private readonly ILogger<MasarakAiService> _logger;
 
-    public YallaNeshtaghalAiService(HttpClient httpClient, ILogger<YallaNeshtaghalAiService> logger)
+    public MasarakAiService(HttpClient httpClient, ILogger<MasarakAiService> logger)
     {
         _httpClient = httpClient;
         _logger = logger;
@@ -379,7 +379,7 @@ public class YallaNeshtaghalAiService : IYallaNeshtaghalAiService
 
 ### في `Program.cs`:
 ```csharp
-builder.Services.AddHttpClient<IYallaNeshtaghalAiService, YallaNeshtaghalAiService>((sp, client) =>
+builder.Services.AddHttpClient<IMasarakAiService, MasarakAiService>((sp, client) =>
 {
     var config = sp.GetRequiredService<IConfiguration>();
     var baseUrl = config["AiEngine:BaseUrl"] ?? "http://localhost:8000";
@@ -395,18 +395,18 @@ builder.Services.AddHttpClient<IYallaNeshtaghalAiService, YallaNeshtaghalAiServi
 ### 1. كنترولر رفع وفحص السي في (`Controllers/CvController.cs`):
 ```csharp
 using Microsoft.AspNetCore.Mvc;
-using YallaNeshtaghal.Api.Services;
+using Masarak.Api.Services;
 
-namespace YallaNeshtaghal.Api.Controllers;
+namespace Masarak.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
 public class CvController : ControllerBase
 {
-    private readonly IYallaNeshtaghalAiService _aiService;
+    private readonly IMasarakAiService _aiService;
     private readonly IWebHostEnvironment _env;
 
-    public CvController(IYallaNeshtaghalAiService aiService, IWebHostEnvironment env)
+    public CvController(IMasarakAiService aiService, IWebHostEnvironment env)
     {
         _aiService = aiService;
         _env = env;

@@ -28,7 +28,7 @@ import streamlit as st
 
 # Configure wide page layout and executive branding
 st.set_page_config(
-    page_title="يلا نشتغل (Yalla Neshtaghal) | AI Career Matching & Intelligence",
+    page_title="مسارك (Masarak) | AI Career Matching & Intelligence",
     page_icon="🚀",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -293,8 +293,8 @@ with st.sidebar:
     <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
         <span style="font-size: 2rem;">🚀</span>
         <div>
-            <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: #F8FAFC;">يلا نشتغل</h3>
-            <span style="font-size: 0.75rem; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em;">Yalla Neshtaghal AI Engine</span>
+            <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: #F8FAFC;">مسارك</h3>
+            <span style="font-size: 0.75rem; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em;">Masarak AI Engine</span>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -427,9 +427,9 @@ with st.sidebar:
 # ==============================================================
 st.markdown("""
 <div class="hero-container">
-    <div class="hero-title">يلا نشتغل (Yalla Neshtaghal) — Autonomous Career Matching & Market Intelligence</div>
+    <div class="hero-title">منصة مسارك (Masarak) — Autonomous Career Matching & Market Intelligence</div>
     <div class="hero-subtitle">
-        منصة يلا نشتغل: Frontier AI Resume Extraction • Seniority-Aware Job Matching • Strategic Executive Advisory & ATS Optimization
+        منصة مسارك: Frontier AI Resume Extraction • Seniority-Aware Job Matching • Strategic Executive Advisory & ATS Optimization
     </div>
 </div>
 """, unsafe_allow_html=True)

@@ -1,4 +1,4 @@
-# 🤖 يلا نشتغل (Yalla Neshtaghal) — Autonomous Career Matching & Strategic Intelligence Engine
+# 🤖 مسارك (Masarak) — Autonomous Career Matching & Strategic Intelligence Engine
 
 An enterprise-grade, end-to-end AI system designed to parse resumes (PDF/DOCX), match candidates with active live tech jobs using **Hybrid Retrieval (FTS5 + Dense Vector Similarity + RRF)**, calculate explainable match scores with a **Skill Graph Ontology**, and coordinate a **Multi-Agent AI Advisory System** (ATS Makeovers, 12-Week Roadmaps, and Recruiter Outreach).
 

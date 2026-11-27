@@ -40,7 +40,7 @@ def open_browser():
 
 if __name__ == "__main__":
     print("=" * 80)
-    print("🚀 Starting يلا نشتغل (Yalla Neshtaghal) AI Engine Microservice at http://localhost:8000")
+    print("🚀 Starting منصة مسارك (Masarak) AI Engine Microservice at http://localhost:8000")
     print("📚 Interactive Swagger API Docs: http://localhost:8000/docs")
     print("🌐 Opening documentation in your browser automatically...")
     print("=" * 80)

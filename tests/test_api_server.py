@@ -28,7 +28,7 @@ def test_api_server_endpoints():
         assert resp.status_code == 200, f"Expected 200, got {resp.status_code}"
         data = resp.json()
         assert data["status"] == "healthy"
-        assert data["service"] in ["yalla_neshtaghal_ai_engine", "ai_engine"]
+        assert data["service"] in ["masarak_ai_engine", "yalla_neshtaghal_ai_engine", "ai_engine"]
         assert data["indexed_jobs_count"] >= 2500
         print(f"  ✅ Health check verified: {data['indexed_jobs_count']} active jobs indexed!")
 
