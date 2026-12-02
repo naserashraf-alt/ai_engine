@@ -1,18 +1,18 @@
 """
 =============================================================================
-app.py - CareerAI: Autonomous Career Matching & Market Intelligence Dashboard
+app.py - Masarak (مسارك): Autonomous Career Matching & Market Intelligence Dashboard
 =============================================================================
 
 PURPOSE:
 - Enterprise-grade, executive Streamlit interface providing end-to-end access
-  to the CareerAI Engine:
+  to the Masarak AI Engine:
   • Tab 1: AI Career Matching & Strategic Advisory Pipeline
   • Tab 2: Global Tech Jobs Market Intelligence & Real-time FTS5 Search
   • Tab 3: Historical Candidate Dossiers & Strategic Audit Log
 
 KEY HIGHLIGHTS:
-- 100% English, modern, executive-level UX with dark glassmorphic styling.
-- Real-time integration with SQLite FTS5 database (7,210+ active opportunities).
+- Modern, executive-level UX with dark glassmorphic styling.
+- Real-time integration with SQLite FTS5 + all-MiniLM-L6-v2 neural index.
 - Multi-provider Frontier AI orchestration (Gemini 2.5 Pro, GPT-4o, o3-mini).
 - Complete candidate dossier extraction, gap diagnostics, and Google XYZ ATS optimization.
 =============================================================================
@@ -259,7 +259,9 @@ def get_matcher() -> JobMatcher:
 
 @st.cache_resource
 def get_db_instance() -> JobsDatabase:
-    return JobsDatabase()
+    inst = JobsDatabase()
+    inst.bootstrap_if_empty()
+    return inst
 
 @st.cache_data
 def load_sample_cv_list():
@@ -367,11 +369,11 @@ with st.sidebar:
 
     if ai_provider == "gemini":
         gemini_model_options = [
-            ("gemini-2.5-pro", "👑 Gemini 2.5 Pro (PhD-Level Cognitive Reasoning)"),
-            ("gemini-2.0-pro-exp-02-05", "🔬 Gemini 2.0 Pro Experimental (Elite Coding & Logic)"),
-            ("gemini-2.0-flash-thinking-exp-01-21", "🧠 Gemini 2.0 Flash Thinking (Deep CoT Reasoning)"),
-            ("gemini-1.5-pro", "🎯 Gemini 1.5 Pro (Enterprise Stable Pro)"),
-            ("gemini-2.0-flash", "⚡ Gemini 2.0 Flash (High-Throughput 2.0)")
+            ("gemini-3.8-flash", "⚡ Gemini 3.8 Flash (Recommended Low-Latency Default)"),
+            ("gemini-4-hydrogen", "🚀 Gemini 4 Hydrogen (Fast Agentic Workflows)"),
+            ("gemini-4-argon", "🧠 Gemini 4 Argon (Efficient Frontier Reasoning)"),
+            ("gemini-4-neon", "✨ Gemini 4 Neon (Fast Frontier Multimodal)"),
+            ("gemini-4-carbon", "👑 Gemini 4 Carbon (Strongest Flagship Reasoning)")
         ]
         selected_model_idx = st.selectbox(
             "Model Architecture:",
@@ -411,13 +413,17 @@ with st.sidebar:
     # Execution Action Button
     run_btn = st.button("⚡ Execute Matching Pipeline", use_container_width=True, type="primary")
 
-    # Engine Specs Footer
+    # Engine Specs Footer (live active DB count)
     st.markdown("---")
-    st.markdown("""
+    try:
+        _live_active_cnt = get_db_instance().get_total_count()
+    except Exception:
+        _live_active_cnt = 0
+    st.markdown(f"""
     <div style="font-size: 0.75rem; color: #64748B; line-height: 1.5;">
-        <strong>Indexed Jobs:</strong> 7,210 Active<br>
-        <strong>Query Latency:</strong> ~0.008s (FTS5 Index)<br>
-        <strong>Architecture:</strong> Enterprise V3
+        <strong>Indexed Jobs:</strong> {_live_active_cnt:,} Active<br>
+        <strong>Retrieval:</strong> Neural + FTS5 Hybrid<br>
+        <strong>Architecture:</strong> Masarak Engine V3
     </div>
     """, unsafe_allow_html=True)
 
@@ -454,7 +460,7 @@ with tab_agent:
                 extractor = AIExtractor(provider=ai_provider, model=selected_model)
                 profile = extractor.extract_from_pdf(target_pdf_path)
 
-            with st.spinner("🔍 [2/3] Performing high-precision candidate retrieval across 7,200+ roles..."):
+            with st.spinner("🔍 [2/3] Performing high-precision neural + skill-graph retrieval across active roles..."):
                 matcher = get_matcher()
                 candidate_jobs = matcher.retrieve_candidates(
                     profile,
@@ -982,7 +988,7 @@ with tab_agent:
 # ==============================================================
 with tab_explorer:
     st.markdown("### 📊 Active Tech Jobs Market Explorer")
-    st.caption("Powered by high-performance SQLite with full-text search (FTS5) across 7,200+ verified active opportunities worldwide.")
+    st.caption("Powered by high-performance SQLite FTS5 & neural embeddings across verified active opportunities worldwide.")
 
     db_inst = get_db_instance()
     try:
@@ -1020,9 +1026,14 @@ with tab_explorer:
     q_start = time.time()
     if search_query and len(search_query.strip()) >= 2:
         try:
-            filtered_jobs = db_inst.search_jobs(search_query.strip(), limit=50)
+            filtered_jobs = db_inst.search_jobs(
+                search_query.strip(),
+                limit=50,
+                country=e_country,
+                remote_only=e_remote
+            )
             q_time = round(time.time() - q_start, 4)
-            st.markdown(f"🔍 Found **{len(filtered_jobs)}** results matching `'{search_query}'` via SQLite FTS5 Index (**{q_time}s**):")
+            st.markdown(f"🔍 Found **{len(filtered_jobs)}** results matching `'{search_query}'` via Indexed Search (**{q_time}s**):")
         except Exception:
             raw_jobs = matcher_inst.load_jobs(country=e_country, remote_only=e_remote)
             sq = search_query.lower()

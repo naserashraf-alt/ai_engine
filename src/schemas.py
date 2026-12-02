@@ -13,7 +13,7 @@ Core Models:
    - PersonalInfo: Contact information and verified profiles (LinkedIn, GitHub).
    - ExperienceItem, EducationItem, ProjectItem, CertificationItem: Career history.
    - SkillsCategorized: Grouped skills (Technical, Tools & Platforms, Soft).
-   - ResumeProfile: Full candidate representation with Careerk export support.
+   - ResumeProfile: Full candidate representation with Masarak Backend export support.
 
 2. Matching & Advisory Models:
    - CandidateJobSummary: Retrieved job record for matching.
@@ -72,20 +72,87 @@ def parse_date_helper(date_str: Optional[str], is_end: bool = False) -> Optional
     return None
 
 
-def calculate_tenure_from_experiences(experiences: List[Any]) -> float:
-    """Calculates verified total years of experience from a list of ExperienceItems."""
-    total_months = 0
+def is_internship_or_training(exp: Any) -> bool:
+    """Returns True if the experience entry represents an internship, training, or bootcamp."""
+    exp_type = (getattr(exp, 'experience_type', '') or '').strip().lower()
+    if exp_type in ('internship', 'training', 'bootcamp'):
+        return True
+    title = (getattr(exp, 'job_title', '') or '').lower()
+    company = (getattr(exp, 'company', '') or '').lower()
+    if re.search(r'\b(intern|internship|trainee|training|apprentice|bootcamp|fellowship)\b', title):
+        return True
+    if re.search(r'\b(training program|internship|online training|self-study)\b', company):
+        return True
+    return False
+
+
+def _extract_explicit_duration_months(text: Optional[str]) -> Optional[int]:
+    """Parses explicit duration phrases like '2 Years' or '6 Months' into months."""
+    if not text:
+        return None
+    s = str(text).strip().lower()
+    yr_match = re.search(r'(\d+(?:\.\d+)?)\s*(?:years?|yrs?)\b', s)
+    if yr_match:
+        return max(1, int(round(float(yr_match.group(1)) * 12)))
+    mo_match = re.search(r'(\d+)\s*(?:months?|mos?)\b', s)
+    if mo_match:
+        return max(1, int(mo_match.group(1)))
+    return None
+
+
+def _calc_entry_months(exp: Any) -> int:
+    """Computes duration in months for a single ExperienceItem."""
     now = datetime.now(timezone.utc)
+    raw_start = getattr(exp, 'start_date', None)
+    raw_end = getattr(exp, 'end_date', None)
+
+    # Check if start_date holds explicit range like "May 2023 - Present" or "June 2025 – February 2026"
+    if raw_start and not raw_end and re.search(r'[-–—]|to\b', str(raw_start), re.IGNORECASE):
+        parts = re.split(r'\s*(?:[-–—]|to)\s*', str(raw_start), maxsplit=1, flags=re.IGNORECASE)
+        if len(parts) == 2:
+            raw_start, raw_end = parts[0], parts[1]
+
+    # Check explicit duration phrases like "2 Years"
+    explicit_months = _extract_explicit_duration_months(raw_start) or _extract_explicit_duration_months(raw_end)
+    if explicit_months:
+        return min(explicit_months, 180)
+
+    s_date = parse_date_helper(raw_start)
+    e_date = parse_date_helper(raw_end, is_end=True)
+    if getattr(exp, 'is_current', False) or (e_date is None and s_date is not None and raw_end and 'present' in str(raw_end).lower()):
+        e_date = now
+    elif getattr(exp, 'is_current', False) and s_date is not None and e_date is None:
+        e_date = now
+
+    if s_date and e_date and e_date >= s_date:
+        months = (e_date.year - s_date.year) * 12 + (e_date.month - s_date.month) + 1
+        return min(months, 180)
+    return 0
+
+
+def calculate_tenure_from_experiences(experiences: List[Any], include_internships: bool = False) -> float:
+    """
+    Calculates verified total years of professional experience from ExperienceItems.
+    By default, excludes internships and training programs so fresh graduates are not misclassified.
+    """
+    total_months = 0
     for exp in experiences:
-        s_date = parse_date_helper(getattr(exp, 'start_date', None))
-        e_date = parse_date_helper(getattr(exp, 'end_date', None), is_end=True)
-        if getattr(exp, 'is_current', False) or (e_date is None and s_date is not None):
-            e_date = now
-            
-        if s_date and e_date and e_date >= s_date:
-            months = (e_date.year - s_date.year) * 12 + (e_date.month - s_date.month) + 1
-            total_months += min(months, 180)  # Safe cap
-            
+        if not include_internships and is_internship_or_training(exp):
+            continue
+        total_months += _calc_entry_months(exp)
+
+    if total_months <= 0:
+        return 0.0
+    return round(total_months / 12.0, 1)
+
+
+def calculate_internship_tenure(experiences: List[Any]) -> float:
+    """Calculates total duration in years of internships and formal training entries."""
+    total_months = 0
+    for exp in experiences:
+        if is_internship_or_training(exp):
+            total_months += _calc_entry_months(exp)
+
     if total_months <= 0:
         return 0.0
     return round(total_months / 12.0, 1)
@@ -107,6 +174,7 @@ class ExperienceItem(BaseModel):
     start_date: Optional[str] = Field(default=None, description="Start date (e.g. 'Jan 2022', '2022')")
     end_date: Optional[str] = Field(default=None, description="End date (e.g. 'Present', 'Dec 2024')")
     is_current: bool = Field(default=False, description="True if this is the candidate's active current role")
+    experience_type: str = Field(default="full_time", description="Employment classification: 'full_time', 'part_time', 'internship', 'training', 'freelance'")
     description: Optional[str] = Field(default=None, description="Overview of core duties")
     key_achievements: List[str] = Field(default_factory=list, description="Quantified achievements, accomplishments, or key project bullets")
     technologies_used: List[str] = Field(default_factory=list, description="Specific tech stack, frameworks, tools used in this role")
@@ -150,7 +218,8 @@ class ResumeProfile(BaseModel):
     professional_summary: str = Field(default="", description="Executive career summary highlighting key experience and value proposition")
     primary_domain: str = Field(default="Software Engineering", description="Detected primary technical domain (e.g. 'AI / Machine Learning', 'Backend Engineering', 'Frontend Engineering', 'Full Stack', 'Data Science', 'DevOps / Cloud', 'Mobile Development', 'Cybersecurity')")
     seniority_level: str = Field(default="Junior", description="Calculated seniority level: 'Entry-Level / Intern', 'Junior', 'Mid-Level', 'Senior', 'Lead / Staff', 'Director / Executive'")
-    total_years_experience: float = Field(default=0.0, description="Calculated total years of professional experience")
+    total_years_experience: float = Field(default=0.0, description="Calculated total years of professional experience (excluding internships)")
+    internship_years: float = Field(default=0.0, description="Total verified internship and formal training duration in years")
     skills: SkillsCategorized = Field(default_factory=SkillsCategorized)
     normalized_skills_flat: List[str] = Field(default_factory=list, description="Clean, lowercased, deduplicated list of all technical skills for job matching")
     work_experience: List[ExperienceItem] = Field(default_factory=list)
@@ -160,10 +229,10 @@ class ResumeProfile(BaseModel):
     languages: List[LanguageItem] = Field(default_factory=list)
     extraction_metadata: Dict[str, Any] = Field(default_factory=dict, description="Metadata about extraction (provider, model, token count, status)")
 
-    def to_careerk_dict(self, job_seeker_id: str) -> Dict[str, Any]:
+    def to_masarak_dict(self, job_seeker_id: str) -> Dict[str, Any]:
         """
-        Transforms ResumeProfile into the exact NlpParseCvResponse schema
-        expected by careerk NestJS backend (cv-parse.service.ts).
+        Transforms ResumeProfile into the standardized CV extraction response
+        contract expected by the Masarak (.NET Core) Backend.
         """
         # Split first and last name
         name_parts = (self.personal_info.full_name or "Candidate").strip().split(maxsplit=1)
@@ -199,8 +268,8 @@ class ResumeProfile(BaseModel):
                 if m:
                     grad_year = m.group(1)
 
-            start_iso = f"{int(grad_year)-4}-09-01" if grad_year else "2018-09-01"
-            end_iso = f"{grad_year}-06-30" if grad_year else "2022-06-30"
+            start_iso = f"{int(grad_year)-4}-09-01" if grad_year else None
+            end_iso = f"{grad_year}-06-30" if grad_year else None
 
             gpa_float = None
             if edu.grade_or_gpa:
@@ -217,7 +286,7 @@ class ResumeProfile(BaseModel):
                 "fieldOfStudy": edu.field_of_study or "Computer Science / Information Technology",
                 "startDate": start_iso,
                 "endDate": end_iso,
-                "isCurrent": False,
+                "isCurrent": bool(grad_year and int(grad_year) >= datetime.now(timezone.utc).year),
                 "gpa": gpa_float,
                 "description": f"{edu.degree} in {edu.field_of_study or 'Computer Science'} from {edu.institution or 'Accredited Institution'}"
             })
@@ -228,7 +297,7 @@ class ResumeProfile(BaseModel):
             s_parsed = parse_date_helper(exp.start_date)
             e_parsed = parse_date_helper(exp.end_date, is_end=True)
             
-            s_iso = s_parsed.strftime("%Y-%m-%d") if s_parsed else "2022-01-01"
+            s_iso = s_parsed.strftime("%Y-%m-%d") if s_parsed else None
             is_active = exp.is_current or (exp.end_date and exp.end_date.strip().lower() in ["present", "current", "now", "ongoing"])
             e_iso = e_parsed.strftime("%Y-%m-%d") if (e_parsed and not is_active) else None
 
@@ -246,8 +315,41 @@ class ResumeProfile(BaseModel):
                 "startDate": s_iso,
                 "endDate": e_iso,
                 "isCurrent": is_active,
+                "experienceType": "internship" if is_internship_or_training(exp) else exp.experience_type,
+                "technologiesUsed": exp.technologies_used,
                 "description": desc_text
             })
+
+        # Map Projects
+        projects_payload = [
+            {
+                "title": p.title,
+                "description": p.description,
+                "technologies": p.technologies,
+                "url": p.url
+            }
+            for p in self.projects if p.title or p.description
+        ]
+
+        # Map Certifications
+        certifications_payload = [
+            {
+                "name": c.name,
+                "issuer": c.issuer,
+                "issueDate": c.issue_date,
+                "credentialUrl": c.credential_url
+            }
+            for c in self.certifications if c.name
+        ]
+
+        # Map Languages
+        languages_payload = [
+            {
+                "language": l.language,
+                "proficiency": l.proficiency
+            }
+            for l in self.languages if l.language
+        ]
 
         # Map Skills (deduplicated, verified technical vs soft)
         skills_payload = []
@@ -280,15 +382,25 @@ class ResumeProfile(BaseModel):
                 },
                 "professionalSummary": self.professional_summary or f"{self.seniority_level} {self.primary_domain} with proven experience in {', '.join(self.normalized_skills_flat[:5])}.",
                 "title": self.personal_info.headline or f"{self.seniority_level} {self.primary_domain}",
+                "primaryDomain": self.primary_domain,
+                "seniorityLevel": self.seniority_level,
                 "education": education_payload,
                 "workExperience": work_payload,
+                "projects": projects_payload,
+                "certifications": certifications_payload,
+                "languages": languages_payload,
                 "skills": skills_payload,
                 "yearsOfExperience": self.total_years_experience,
+                "internshipYears": self.internship_years,
                 "expectedSalary": None,
                 "workPreference": "HYBRID",
                 "availabilityStatus": "OPEN_TO_WORK"
             }
         }
+
+    def to_careerk_dict(self, job_seeker_id: str) -> Dict[str, Any]:
+        """Backward-compatible alias for to_masarak_dict."""
+        return self.to_masarak_dict(job_seeker_id)
 
 
 # ==============================================================
@@ -356,5 +468,57 @@ class CareerAgentReport(BaseModel):
     job_evaluations: List[AgentJobEvaluation] = Field(description="Top ranked jobs with Match Score and Gap Analysis calculated directly by the AI Agent")
     ats_resume_makeovers: List[ResumeMakeover] = Field(description="Targeted resume bullet improvements")
     production_roadmap: List[RoadmapPhase] = Field(description="12-Week Production Career Roadmap")
+
+
+GEMINI_FALLBACK_MODELS = [
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-4-hydrogen",
+]
+
+
+def generate_gemini_structured(
+    client: Any,
+    primary_model: str,
+    contents: Any,
+    response_model: Any,
+    temperature: float = 0.2,
+) -> tuple[Any, str]:
+    """
+    Calls Google Gemini using official JSON Schema (`response_json_schema`, which supports
+    Pydantic Dict fields without additionalProperties errors) and transparently retries
+    transient 503/429/404 model spikes across fallback Gemini models.
+    Returns (validated_pydantic_instance, model_used).
+    """
+    from google.genai import types
+
+    config = types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_json_schema=response_model.model_json_schema(),
+        temperature=temperature,
+    )
+
+    candidates: List[str] = []
+    for m in [primary_model] + GEMINI_FALLBACK_MODELS:
+        if m and m not in candidates:
+            candidates.append(m)
+
+    last_exc: Optional[Exception] = None
+    for idx, model_name in enumerate(candidates):
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=contents,
+                config=config,
+            )
+            parsed = response_model.model_validate_json(response.text)
+            return parsed, model_name
+        except Exception as exc:
+            last_exc = exc
+            err_str = str(exc)
+            is_retryable = any(code in err_str for code in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "404", "NOT_FOUND"))
+            if not is_retryable or idx == len(candidates) - 1:
+                raise
+    raise last_exc  # pragma: no cover
 
 

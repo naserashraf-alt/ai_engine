@@ -1,19 +1,24 @@
 services:
-  # 1. FastAPI Microservice for Backend Integration (:8000)
+  # 1. FastAPI Microservice for Masarak Backend Integration (:8000)
   ai-api:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: yalla_neshtaghal_ai_api
+    container_name: masarak_ai_api
     restart: unless-stopped
-    command: ["python", "run_api.py"]
+    command: ["uvicorn", "src.api_server:app", "--host", "0.0.0.0", "--port", "8000"]
     ports:
       - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
+      - AI_PROVIDER=${AI_PROVIDER:-gemini}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
-      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.0-flash}
-      - MATCHING_DIRECT_CALLBACK_URL=${MATCHING_DIRECT_CALLBACK_URL:-http://localhost:3000/internal/matching/direct/completed}
-      - MATCHING_SCRAPED_CALLBACK_URL=${MATCHING_SCRAPED_CALLBACK_URL:-http://localhost:3000/internal/matching/scraped/completed}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.8-flash}
+      - MASARAK_API_KEY=${MASARAK_API_KEY:-}
+      - WEBHOOK_SECRET=${WEBHOOK_SECRET:-}
+      - MATCHING_DIRECT_CALLBACK_URL=${MATCHING_DIRECT_CALLBACK_URL:-http://host.docker.internal:5000/internal/matching/direct/completed}
+      - MATCHING_SCRAPED_CALLBACK_URL=${MATCHING_SCRAPED_CALLBACK_URL:-http://host.docker.internal:5000/internal/matching/scraped/completed}
     volumes:
       - ./data:/app/data
     healthcheck:
@@ -27,14 +32,14 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: yalla_neshtaghal_ai_dashboard
+    container_name: masarak_ai_dashboard
     restart: unless-stopped
     command: ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
     ports:
       - "8501:8501"
     environment:
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
-      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.0-flash}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.8-flash}
       - AI_PROVIDER=${AI_PROVIDER:-gemini}
     volumes:
       - ./data:/app/data

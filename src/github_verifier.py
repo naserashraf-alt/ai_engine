@@ -35,6 +35,31 @@ class GitHubVerificationReport(BaseModel):
     proof_of_work_summary: str = Field(description="Human-readable assessment of verifiable code output")
 
 
+class OpenSourceIssue(BaseModel):
+    number: int = Field(description="Issue number")
+    title: str = Field(description="Issue title")
+    url: str = Field(description="Direct URL to the GitHub issue")
+    labels: List[str] = Field(default_factory=list, description="Issue labels such as good first issue")
+
+
+class OpenSourceProjectRecommendation(BaseModel):
+    full_name: str = Field(description="Owner/Repo name")
+    description: str = Field(default="", description="Repository summary")
+    language: Optional[str] = Field(default=None, description="Primary programming language")
+    stars_count: int = Field(default=0, description="Star count")
+    url: str = Field(description="Direct repository URL")
+    tags: List[str] = Field(default_factory=list, description="Matched stack and difficulty tags")
+    starter_issues: List[OpenSourceIssue] = Field(default_factory=list, description="Starter-friendly issues")
+
+
+class OpenSourceRecommendationsReport(BaseModel):
+    target_domain: str
+    seniority_level: str
+    matched_topics: List[str] = Field(default_factory=list)
+    recommendations: List[OpenSourceProjectRecommendation] = Field(default_factory=list)
+    source_mode: str = Field(default="live_github_api", description="'live_github_api' or 'curated_fallback'")
+
+
 class GitHubProofOfWorkVerifier:
     """Verifies candidate technical claims by inspecting live GitHub profiles."""
 
@@ -73,7 +98,7 @@ class GitHubProofOfWorkVerifier:
 
         headers = {
             "Accept": "application/vnd.github.v3+json",
-            "User-Agent": "CareerK-AI-Engine-Verifier/2.0"
+            "User-Agent": "Masarak-AI-Engine-Verifier/2.0"
         }
 
         try:
@@ -147,3 +172,131 @@ class GitHubProofOfWorkVerifier:
                 is_valid_user=False,
                 proof_of_work_summary=f"Could not reach GitHub API ({e}). Candidate offline evaluation preserved."
             )
+
+    @classmethod
+    async def recommend_open_source_projects(
+        cls,
+        skills: List[str],
+        domain: str = "Software Engineering",
+        seniority_level: str = "Junior",
+        limit: int = 6,
+        timeout_seconds: float = 7.0
+    ) -> OpenSourceRecommendationsReport:
+        """
+        Finds active GitHub open-source repositories and starter-friendly
+        'good first issue' tickets tailored to the candidate's stack.
+        Falls back gracefully to curated domain repositories if offline/rate-limited.
+        """
+        clean_skills = [s.strip().lower() for s in skills if s and s.strip()]
+        primary_topic = clean_skills[0] if clean_skills else "python"
+        lang_candidates = {
+            "python": "Python", "pytorch": "Python", "fastapi": "Python", "django": "Python", "dbt": "Python",
+            "typescript": "TypeScript", "react": "TypeScript", "next.js": "TypeScript", "angular": "TypeScript",
+            "javascript": "JavaScript", "node.js": "JavaScript", "vue.js": "JavaScript",
+            "flutter": "Dart", "dart": "Dart",
+            "csharp": "C#", "dotnet": "C#", "asp.net core": "C#",
+            "java": "Java", "spring boot": "Java", "go": "Go", "php": "PHP", "laravel": "PHP"
+        }
+        target_lang = next((lang_candidates[s] for s in clean_skills if s in lang_candidates), "Python")
+
+        headers = {
+            "Accept": "application/vnd.github.v3+json",
+            "User-Agent": "Masarak-AI-Engine-Recommender/2.1"
+        }
+        recommendations: List[OpenSourceProjectRecommendation] = []
+        source_mode = "live_github_api"
+
+        try:
+            query = f'language:"{target_lang}" good-first-issues:>1 stars:>500'
+            async with httpx.AsyncClient(timeout=timeout_seconds) as client:
+                resp = await client.get(
+                    f"{cls.GITHUB_API_BASE}/search/repositories",
+                    params={"q": query, "sort": "stars", "order": "desc", "per_page": min(limit, 8)},
+                    headers=headers
+                )
+                if resp.status_code == 200:
+                    items = resp.json().get("items", [])
+                    for item in items[:limit]:
+                        full_name = item.get("full_name", "")
+                        issues_list: List[OpenSourceIssue] = []
+                        try:
+                            iss_resp = await client.get(
+                                f"{cls.GITHUB_API_BASE}/repos/{full_name}/issues",
+                                params={"labels": "good first issue", "state": "open", "per_page": 2},
+                                headers=headers
+                            )
+                            if iss_resp.status_code == 200:
+                                for iss in iss_resp.json()[:2]:
+                                    if "pull_request" not in iss:
+                                        issues_list.append(OpenSourceIssue(
+                                            number=iss.get("number", 0),
+                                            title=iss.get("title", ""),
+                                            url=iss.get("html_url", ""),
+                                            labels=[lb.get("name", "") for lb in iss.get("labels", [])[:4]]
+                                        ))
+                        except Exception:
+                            pass
+
+                        recommendations.append(OpenSourceProjectRecommendation(
+                            full_name=full_name,
+                            description=(item.get("description") or "")[:220],
+                            language=item.get("language"),
+                            stars_count=item.get("stargazers_count", 0),
+                            url=item.get("html_url", ""),
+                            tags=[target_lang, f"Repository for {domain}", "Beginner-friendly issues available"],
+                            starter_issues=issues_list
+                        ))
+        except Exception:
+            recommendations = []
+
+        if not recommendations:
+            source_mode = "curated_fallback"
+            curated_catalog = {
+                "Frontend Engineering": [
+                    ("freeCodeCamp/freeCodeCamp", "Open-source codebase and curriculum for modern web development.", "TypeScript", 412000),
+                    ("vuejs/core", "Progressive JavaScript framework core repository.", "TypeScript", 48000),
+                    ("shadcn-ui/ui", "Accessible UI components built with Radix and Tailwind CSS.", "TypeScript", 82000),
+                ],
+                "Mobile Development": [
+                    ("flutter/samples", "A collection of Flutter examples and best-practice templates.", "Dart", 17800),
+                    ("AppFlowy-IO/AppFlowy", "Open-source Flutter workspace alternative built with clean architecture.", "Dart", 61000),
+                ],
+                "Backend Engineering": [
+                    ("fastapi/fastapi", "Modern, high-performance Python web framework for APIs.", "Python", 81000),
+                    ("dotnet/aspnetcore", "ASP.NET Core is a cross-platform .NET framework for modern cloud apps.", "C#", 36000),
+                ],
+                "Data Engineering": [
+                    ("dbt-labs/dbt-core", "Transform data in your warehouse using analytics engineering best practices.", "Python", 10500),
+                    ("apache/airflow", "Platform to programmatically author, schedule, and monitor data workflows.", "Python", 38500),
+                ],
+                "AI / Machine Learning": [
+                    ("scikit-learn/scikit-learn", "Machine learning in Python with clean production APIs.", "Python", 61000),
+                    ("huggingface/transformers", "State-of-the-art Machine Learning for PyTorch and JAX.", "Python", 139000),
+                ]
+            }
+            chosen = curated_catalog.get(domain) or curated_catalog["Backend Engineering"]
+            for full_name, desc, lang, stars in chosen[:limit]:
+                recommendations.append(OpenSourceProjectRecommendation(
+                    full_name=full_name,
+                    description=desc,
+                    language=lang,
+                    stars_count=stars,
+                    url=f"https://github.com/{full_name}",
+                    tags=[lang, f"Repository for {domain}", "Starter-friendly repository"],
+                    starter_issues=[
+                        OpenSourceIssue(
+                            number=1,
+                            title=f"Browse open 'good first issue' tickets in {full_name}",
+                            url=f"https://github.com/{full_name}/issues?q=is%3Aopen+label%3A%22good+first+issue%22",
+                            labels=["good first issue", lang.lower()]
+                        )
+                    ]
+                ))
+
+        return OpenSourceRecommendationsReport(
+            target_domain=domain,
+            seniority_level=seniority_level,
+            matched_topics=clean_skills[:6] or [primary_topic],
+            recommendations=recommendations[:limit],
+            source_mode=source_mode
+        )

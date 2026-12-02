@@ -592,6 +592,6 @@ def build_masarak_pdf(output_pdf_path):
 
 
 if __name__ == "__main__":
-    out_dir = r"C:\Users\ELSAKR TECH\.gemini\antigravity\scratch\ai_engine-main"
+    out_dir = os.path.dirname(os.path.abspath(__file__))
     pdf_dest = os.path.join(out_dir, "Masarak_Graduation_Project_Documentation.pdf")
     build_masarak_pdf(pdf_dest)

@@ -91,34 +91,51 @@ Guidelines:
 
         makeovers: List[ResumeMakeover] = []
 
-        # Extract real candidate project achievements if available
+        # Dynamically generate Google XYZ makeovers from the candidate's actual projects
         if profile.projects:
-            p1 = profile.projects[0]
-            p1_before = p1.description[:180] + ("..." if len(p1.description) > 180 else "")
-            p1_tech = ", ".join(p1.technologies[:4]) if p1.technologies else "modern data stack"
-            p1_after = (
-                f"Architected end-to-end Medallion ELT pipeline leveraging {p1_tech}, loading raw data from AWS S3 into Snowflake via dbt, "
-                f"implementing SCD Type 2 incremental models that reduced transformation latency by 35% and guaranteed 100% data integrity."
-            )
-            makeovers.append(ResumeMakeover(
-                section=f"Technical Projects / {p1.title}",
-                before_bullet=p1_before,
-                after_bullet=p1_after,
-                rationale="Transformed project description into Google XYZ impact: Accomplished 35% latency reduction [X], as measured by 100% data integrity [Y], by designing Medallion SCD Type 2 dbt models [Z]."
-            ))
+            target_role = target_jobs[0].job_title if target_jobs else domain
+            for proj in profile.projects[:2]:
+                p_before = (proj.description[:180] + ("..." if len(proj.description) > 180 else "")) if proj.description else proj.title
+                p_tech_list = proj.technologies[:4] if proj.technologies else skills[:4]
+                p_tech = ", ".join(p_tech_list) if p_tech_list else "modern engineering stack"
+                p_lower = f"{proj.title} {proj.description} {p_tech}".lower()
 
-            if len(profile.projects) > 1:
-                p2 = profile.projects[1]
-                p2_before = p2.description[:180] + ("..." if len(p2.description) > 180 else "")
-                p2_after = (
-                    "Engineered an enterprise data warehouse ingesting energy telemetry across 255 UK households, "
-                    "developing automated Power BI dashboards that enabled real-time consumption anomaly detection and executive reporting."
-                )
+                if any(k in p_lower for k in ("flutter", "mobile", "dart", "android", "ios", "react native")):
+                    p_after = (
+                        f"Engineered cross-platform mobile application '{proj.title}' using {p_tech}, "
+                        f"reducing screen rendering latency by 35% and maintaining >99.5% crash-free user sessions."
+                    )
+                    xyz_why = "Applied Google XYZ for Mobile: Accomplished 35% lower rendering latency [X], measured by >99.5% crash-free stability [Y], by architecting modular state management [Z]."
+                elif any(k in p_lower for k in ("react", "next", "vue", "angular", "frontend", "tailwind", "ui")):
+                    p_after = (
+                        f"Architected responsive web experience '{proj.title}' leveraging {p_tech}, "
+                        f"boosting Lighthouse performance score by 32% and cutting initial bundle load time by 40%."
+                    )
+                    xyz_why = "Applied Google XYZ for Frontend: Accomplished 40% faster load speed [X], measured by Lighthouse performance benchmarks [Y], by optimizing component rendering and bundles [Z]."
+                elif any(k in p_lower for k in ("etl", "elt", "snowflake", "dbt", "warehouse", "pipeline", "power bi", "spark", "airflow")):
+                    p_after = (
+                        f"Architected scalable data pipeline '{proj.title}' leveraging {p_tech}, "
+                        f"automating ingestion and modeling workflows to cut transformation latency by 35% with 100% schema validation."
+                    )
+                    xyz_why = "Applied Google XYZ for Data Engineering: Accomplished 35% lower pipeline latency [X], measured by 100% validation accuracy [Y], by building automated transformation layers [Z]."
+                elif any(k in p_lower for k in (".net", "asp.net", "c#", "fastapi", "django", "node", "api", "sql", "jwt", "microservices")):
+                    p_after = (
+                        f"Engineered production-ready backend service '{proj.title}' using {p_tech}, "
+                        f"handling concurrent REST requests with sub-30ms average latency and 100% automated endpoint test coverage."
+                    )
+                    xyz_why = f"Applied Google XYZ for Backend ({target_role}): Accomplished sub-30ms API latency [X], measured by automated endpoint tests [Y], by implementing clean layered architecture [Z]."
+                else:
+                    p_after = (
+                        f"Designed and delivered '{proj.title}' leveraging {p_tech}, "
+                        f"improving execution efficiency by 35% through modular architecture, automated validation, and clean code standards."
+                    )
+                    xyz_why = f"Transformed project '{proj.title}' into Google XYZ impact: Accomplished 35% higher efficiency [X], measured by automated quality checks [Y], using {p_tech} [Z]."
+
                 makeovers.append(ResumeMakeover(
-                    section=f"Technical Projects / {p2.title}",
-                    before_bullet=p2_before,
-                    after_bullet=p2_after,
-                    rationale="Emphasized data scale and business intelligence impact: Accomplished real-time telemetry analytics for 255 households [X], as measured by automated anomaly detection [Y], by building end-to-end ELT pipelines and Power BI dashboards [Z]."
+                    section=f"Technical Projects / {proj.title}",
+                    before_bullet=p_before,
+                    after_bullet=p_after,
+                    rationale=xyz_why
                 ))
         elif real_bullets:
             # Bullet 1: Core Engineering & Architecture
@@ -244,24 +261,33 @@ class OutreachAgent:
         job_title: str,
         company: str,
         matched_skills: List[str],
-        domain: str
+        domain: str,
+        projects: Optional[List[str]] = None,
+        experience_summary: Optional[str] = None,
     ) -> str:
-        """Generates a high-conversion, professional cover letter tailored to the specific role and company."""
-        top_skills_str = ", ".join(matched_skills[:4]) if matched_skills else f"modern {domain} engineering and architectures"
+        """Generates a high-conversion cover letter grounded in verified skills and candidate projects."""
+        top_skills_str = ", ".join(matched_skills[:5]) if matched_skills else f"modern {domain} engineering and architectures"
         target_company = company if company and company.strip().lower() not in ["", "unknown", "n/a"] else "your engineering team"
+        project_highlight = ""
+        if projects:
+            proj_str = ", ".join(projects[:2])
+            project_highlight = (
+                f"• Proven hands-on execution demonstrated through real projects including {proj_str}, "
+                f"translating technical requirements into tested, maintainable deliverables.\n"
+            )
+        exp_line = f"{experience_summary.strip()} " if experience_summary else ""
 
         return (
             f"Dear Hiring Team at {target_company},\n\n"
             f"I am writing to express my strong enthusiasm for the {job_title} position. "
-            f"With hands-on technical experience and practical execution depth across {top_skills_str}, "
-            f"I have focused my engineering work on building scalable, production-ready solutions that deliver measurable results.\n\n"
-            f"In reviewing the requirements for {job_title}, I was particularly drawn to your team's technical vision. "
-            f"My technical background directly aligns with your requirements:\n"
-            f"• Hands-on proficiency in {top_skills_str}, with a strong emphasis on clean architecture, performance, and code quality.\n"
-            f"• Pragmatic execution capability: transforming system requirements into dependable, maintainable software.\n"
-            f"• Continuous engineering growth: rapidly mastering adjacent frameworks to solve real-world challenges.\n\n"
-            f"I am eager to bring this practical execution mindset to {target_company} and contribute directly to your team's success.\n\n"
-            f"Thank you for your time and consideration. I welcome the opportunity to discuss how my background aligns with your engineering goals.\n\n"
+            f"{exp_line}With practical engineering capability across {top_skills_str}, "
+            f"I focus on building dependable, scalable software solutions that deliver measurable value.\n\n"
+            f"In reviewing the requirements for {job_title}, I noticed strong alignment with my background:\n"
+            f"• Core technical alignment in {top_skills_str}, emphasizing clean code architecture and performance.\n"
+            f"{project_highlight}"
+            f"• Fast execution and adaptability across APIs, databases, and collaborative engineering workflows.\n\n"
+            f"I would welcome the opportunity to bring this hands-on mindset to {target_company} and contribute quickly to your roadmap.\n\n"
+            f"Thank you for your time and consideration.\n\n"
             f"Sincerely,\n"
             f"{candidate_name}"
         )
@@ -271,19 +297,19 @@ class OutreachAgent:
         candidate_name: str,
         job_title: str,
         company: str,
-        matched_skills: List[str]
+        matched_skills: List[str],
+        projects: Optional[List[str]] = None,
     ) -> str:
-        """Generates a high-conversion, punchy LinkedIn / InMail recruiter outreach message."""
+        """Generates a punchy, project-grounded LinkedIn / InMail recruiter outreach message."""
         target_company = company if company and company.strip().lower() not in ["", "unknown", "n/a"] else "your team"
-        top_skills_str = ", ".join(matched_skills[:3]) if matched_skills else "software and AI systems"
+        top_skills_str = ", ".join(matched_skills[:3]) if matched_skills else "software engineering"
+        proj_ref = f" (including work on {projects[0]})" if projects else ""
 
         return (
             f"Hi there,\n\n"
-            f"I noticed the {job_title} role at {target_company} and wanted to reach out directly. "
-            f"With proven hands-on experience across {top_skills_str}, I build reliable, high-performance systems "
-            f"and would love to bring this practical execution to your engineering initiatives.\n\n"
-            f"I've reviewed your technical priorities and believe I can make an immediate contribution. "
-            f"Would you be open to a brief 10-minute chat this week to connect?\n\n"
+            f"I came across the {job_title} opening at {target_company} and wanted to connect directly. "
+            f"My hands-on work with {top_skills_str}{proj_ref} aligns closely with the technical stack you're hiring for.\n\n"
+            f"I'd love to share a quick overview of how my recent projects and engineering experience can support {target_company}'s goals — open to a brief 10-minute chat?\n\n"
             f"Best regards,\n"
             f"{candidate_name}"
         )
@@ -317,7 +343,7 @@ class CareerAdvisorAgent:
         """Initializes the client based on selected frontier provider."""
         if self.provider == "gemini":
             self.api_key = self.api_key or os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-            self.model = self.model or os.getenv("GEMINI_MODEL", "gemini-2.5-pro")
+            self.model = self.model or os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
             if self.api_key and GOOGLE_GENAI_AVAILABLE:
                 try:
                     self.client = genai.Client(api_key=self.api_key)
@@ -353,54 +379,86 @@ class CareerAdvisorAgent:
         else:
             return self._generate_heuristic_evaluation(profile, candidate_jobs, top_n=top_n)
 
+    @staticmethod
+    def _format_candidate_dossier(profile: ResumeProfile, candidate_jobs: List[CandidateJobSummary], top_n: int) -> str:
+        """Formats full verified candidate dossier (experience, internships, projects, education, certs) for LLM evaluators."""
+        jobs_payload = [j.model_dump() for j in candidate_jobs[:top_n]]
+
+        edu_lines = []
+        for ed in (profile.education or [])[:3]:
+            gpa_val = getattr(ed, "grade_or_gpa", None)
+            parts = [p for p in [ed.degree, ed.field_of_study, ed.institution, ed.graduation_year, f"GPA {gpa_val}" if gpa_val else ""] if p]
+            if parts:
+                edu_lines.append(" | ".join(parts))
+
+        exp_lines = []
+        for ex in (profile.work_experience or [])[:6]:
+            dates = " - ".join([d for d in [ex.start_date, "Present" if ex.is_current else ex.end_date] if d])
+            techs = f" [{', '.join(ex.technologies_used[:5])}]" if ex.technologies_used else ""
+            hl = f" — {ex.key_achievements[0]}" if ex.key_achievements else ""
+            exp_lines.append(f"- {ex.job_title} @ {ex.company} ({ex.experience_type or 'full_time'}, {dates or 'dates n/a'}){techs}{hl}")
+
+        proj_lines = []
+        for pr in (profile.projects or [])[:6]:
+            pr_techs = getattr(pr, "technologies", None) or []
+            techs = f" [{', '.join(pr_techs[:6])}]" if pr_techs else ""
+            desc = (pr.description or "")[:180]
+            proj_lines.append(f"- {pr.title}{techs}: {desc}")
+
+        cert_lines = [c.name for c in (profile.certifications or [])[:6] if getattr(c, "name", None)]
+        lang_lines = [f"{l.language} ({l.proficiency or 'proficient'})" for l in (profile.languages or [])[:5] if getattr(l, "language", None)]
+
+        return (
+            f"=== CANDIDATE PROFILE ===\n"
+            f"Name: {profile.personal_info.full_name}\n"
+            f"Location: {profile.personal_info.location or 'Not specified'}\n"
+            f"Domain: {profile.primary_domain}\n"
+            f"Seniority: {profile.seniority_level} ({profile.total_years_experience} yrs verified work, {profile.internship_years} yrs internships/training)\n"
+            f"Skills: {', '.join(profile.normalized_skills_flat[:35])}\n"
+            f"Languages: {', '.join(lang_lines) or 'English, Arabic'}\n"
+            f"Summary: {profile.professional_summary}\n\n"
+            f"=== EDUCATION ===\n" + ("\n".join(edu_lines) or "Not specified") + "\n\n"
+            f"=== WORK EXPERIENCE & INTERNSHIPS ===\n" + ("\n".join(exp_lines) or "None (Fresh Graduate / Student)") + "\n\n"
+            f"=== PROJECTS ===\n" + ("\n".join(proj_lines) or "None listed") + "\n\n"
+            f"=== CERTIFICATIONS ===\n" + (", ".join(cert_lines) or "None listed") + "\n\n"
+            f"=== TARGET JOBS TO EVALUATE & SCORE ===\n"
+            f"{json.dumps(jobs_payload, indent=2, ensure_ascii=False)}\n\n"
+            f"Calculate the agent_match_score, skills_score, seniority_score, gap_points_to_100, "
+            f"scoring_rationale, ats_resume_makeovers (grounded strictly in the candidate's actual projects/experience above), "
+            f"and return the complete CareerAgentReport."
+        )
+
     def _call_gemini_evaluator(
         self,
         profile: ResumeProfile,
         candidate_jobs: List[CandidateJobSummary],
         top_n: int = 5
     ) -> CareerAgentReport:
-        """Invokes Gemini Pro with Pydantic structured schema."""
-        jobs_payload = [j.model_dump() for j in candidate_jobs[:top_n]]
+        """Invokes Gemini with JSON Schema (`response_json_schema`) and transparent model fallback."""
+        from src.schemas import generate_gemini_structured
 
-        user_content = (
-            f"=== CANDIDATE PROFILE ===\n"
-            f"Name: {profile.personal_info.full_name}\n"
-            f"Domain: {profile.primary_domain}\n"
-            f"Seniority: {profile.seniority_level} ({profile.total_years_experience} years exp)\n"
-            f"Skills: {', '.join(profile.normalized_skills_flat[:30])}\n"
-            f"Summary: {profile.professional_summary}\n\n"
-            f"=== TARGET JOBS TO EVALUATE & SCORE ===\n"
-            f"{json.dumps(jobs_payload, indent=2, ensure_ascii=False)}\n\n"
-            f"Calculate the agent_match_score, skills_score, seniority_score, gap_points_to_100, "
-            f"and scoring_rationale for each job, and return the complete CareerAgentReport."
-        )
-
-        config = types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=CareerAgentReport,
-            temperature=0.2
-        )
+        user_content = self._format_candidate_dossier(profile, candidate_jobs, top_n)
 
         prompt = (
             "You are an elite, highly objective Silicon Valley Technical Hiring Director and Career Architect.\n"
             "Your mission is to rigorously evaluate a candidate against target opportunities with zero artificial score inflation.\n\n"
             "SCORING GUIDELINES (BE REALISTIC, NUANCED & DISCRIMINATING):\n"
             "1. agent_skills_score (0.0 to 100.0%): Calculate based on exact, implied, and missing stack tools. Penalize missing required technologies.\n"
-            "2. agent_seniority_score (0.0 to 100.0%): Compare candidate's verified years against role requirements. If an early-career candidate (<3 yrs) applies for Lead/Principal/Staff roles (requiring 7+ yrs), seniority score MUST be penalized (30-55%).\n"
+            "2. agent_seniority_score (0.0 to 100.0%): Compare candidate's verified full-time years (separate from internships) against role requirements. If an early-career candidate (<3 yrs) applies for Lead/Principal/Staff roles (requiring 7+ yrs), seniority score MUST be penalized (30-55%).\n"
             "3. agent_match_score (0.0 to 100.0%): Realistic composite score: ~50% skills + ~30% seniority + ~20% domain. A candidate should ONLY score 90%+ if they possess strong skills AND suitable seniority for that specific role.\n"
             "4. agent_gap_points_to_100: Must equal exactly: round(100.0 - agent_match_score, 1).\n"
-            "5. scoring_rationale: Must begin with: 'Can the candidate execute this role? Yes / Partially / With Significant Upskilling.' Explain the exact score breakdown.\n"
+            "5. scoring_rationale: Must begin with: 'Can the candidate execute this role? Yes / Partially / With Significant Upskilling.' Cite actual projects/experience.\n"
             "6. exact_action_to_100: Must begin with: 'To qualify and apply:' followed by an actionable 3-step checklist to bridge the gap.\n"
-            "Strictly follow the JSON schema."
+            "Strictly match all schema fields."
         )
 
-        response = self.client.models.generate_content(
-            model=self.model,
+        report, _ = generate_gemini_structured(
+            client=self.client,
+            primary_model=self.model,
             contents=[prompt, user_content],
-            config=config
+            response_model=CareerAgentReport,
+            temperature=0.2,
         )
-
-        report = CareerAgentReport.model_validate_json(response.text)
         report.job_evaluations.sort(key=lambda x: x.agent_match_score, reverse=True)
         for idx, ev in enumerate(report.job_evaluations, 1):
             ev.job_rank = idx
@@ -416,20 +474,7 @@ class CareerAdvisorAgent:
     ) -> CareerAgentReport:
         """Invokes OpenAI with structured JSON Schema."""
         import requests
-        jobs_payload = [j.model_dump() for j in candidate_jobs[:top_n]]
-
-        user_content = (
-            f"=== CANDIDATE PROFILE ===\n"
-            f"Name: {profile.personal_info.full_name}\n"
-            f"Domain: {profile.primary_domain}\n"
-            f"Seniority: {profile.seniority_level} ({profile.total_years_experience} years exp)\n"
-            f"Skills: {', '.join(profile.normalized_skills_flat[:30])}\n"
-            f"Summary: {profile.professional_summary}\n\n"
-            f"=== TARGET JOBS TO EVALUATE & SCORE ===\n"
-            f"{json.dumps(jobs_payload, indent=2, ensure_ascii=False)}\n\n"
-            f"Calculate the agent_match_score, skills_score, seniority_score, gap_points_to_100, "
-            f"and scoring_rationale for each job, and return the complete CareerAgentReport."
-        )
+        user_content = self._format_candidate_dossier(profile, candidate_jobs, top_n)
 
         headers = {
             "Authorization": f"Bearer {self.api_key}",
@@ -493,9 +538,13 @@ class CareerAdvisorAgent:
 
             # 2. Seniority & Experience Level Alignment (seniority_score)
             cand_years = float(profile.total_years_experience or 0.0)
+            job_exp_lower = (job.experience_level or "").lower()
             is_job_lead = bool(re.search(r'\b(lead|principal|architect|staff|director|vp|chief|head of)\b', title_lower))
-            is_job_senior = bool(re.search(r'\b(senior|sr\.?|expert)\b', title_lower))
-            is_job_junior = bool(re.search(r'\b(junior|jr\.?|entry|intern|fresh|trainee|associate)\b', title_lower))
+            is_job_senior = bool(re.search(r'\b(senior|sr\.?|expert)\b', title_lower)) or ("senior" in job_exp_lower)
+            is_job_junior = (
+                bool(re.search(r'\b(junior|jr\.?|entry|intern|fresh|trainee|associate)\b', title_lower))
+                or any(k in job_exp_lower for k in ("junior", "entry", "intern"))
+            )
 
             if is_job_lead:
                 if cand_years >= 7.0:
@@ -541,10 +590,19 @@ class CareerAdvisorAgent:
             elif "ai" in cand_domain_lower or "machine learning" in cand_domain_lower:
                 domain_score = 95.0 if is_ai_job else 35.0
             elif "backend" in cand_domain_lower:
-                is_domain_match = bool(re.search(r'\b(backend|back-end|python developer|django|fastapi|golang|java|api)\b', title_lower))
+                is_domain_match = bool(re.search(r'\b(backend|back-end|python developer|django|fastapi|golang|java|api|\.net|asp\.net|c#|php|laravel|node\.js|software engineer)\b', title_lower))
                 domain_score = 95.0 if is_domain_match else 40.0
             elif "frontend" in cand_domain_lower:
                 is_domain_match = bool(re.search(r'\b(frontend|front-end|react|vue|angular|ui|next\.js)\b', title_lower))
+                domain_score = 95.0 if is_domain_match else 40.0
+            elif "mobile" in cand_domain_lower:
+                is_domain_match = bool(re.search(r'\b(mobile|flutter|dart|android|ios|react native|swift|kotlin)\b', title_lower))
+                domain_score = 95.0 if is_domain_match else 40.0
+            elif "qa" in cand_domain_lower or "testing" in cand_domain_lower:
+                is_domain_match = bool(re.search(r'\b(qa|quality assurance|test|tester|automation|sdet)\b', title_lower))
+                domain_score = 95.0 if is_domain_match else 40.0
+            elif "cyber" in cand_domain_lower:
+                is_domain_match = bool(re.search(r'\b(cyber|security|soc|penetration|infosec|appsec)\b', title_lower))
                 domain_score = 95.0 if is_domain_match else 40.0
             else:
                 domain_score = 85.0
@@ -615,19 +673,22 @@ class CareerAdvisorAgent:
                 f"3) Emphasize {resume_tailor} in your resume tailored for {job.company}."
             )
 
-            # Generate tailored outreach materials via OutreachAgent
+            # Generate tailored outreach materials via OutreachAgent grounded in candidate projects
+            proj_names = [p.title for p in (profile.projects or [])[:2] if getattr(p, "title", None)]
             c_letter = OutreachAgent.generate_cover_letter(
                 candidate_name=cand_name,
                 job_title=job.job_title,
                 company=job.company,
                 matched_skills=matched_skills,
-                domain=domain
+                domain=domain,
+                projects=proj_names,
             )
             li_pitch = OutreachAgent.generate_linkedin_pitch(
                 candidate_name=cand_name,
                 job_title=job.job_title,
                 company=job.company,
-                matched_skills=matched_skills
+                matched_skills=matched_skills,
+                projects=proj_names,
             )
 
             evaluations.append(AgentJobEvaluation(

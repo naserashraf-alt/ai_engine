@@ -26,7 +26,8 @@ if BASE_DIR not in sys.path:
 
 from src.matcher import JobMatcher
 from src.agent_advisor import CareerAdvisorAgent
-from src.schemas import ResumeProfile
+from src.classifier import SeniorityClassifier
+from src.schemas import ResumeProfile, PersonalInfo, LanguageItem
 
 
 def test_capability_matching():
@@ -72,5 +73,44 @@ def test_capability_matching():
     print("=" * 80 + "\n")
 
 
+def test_egyptian_market_domains_and_filtering():
+    matcher = JobMatcher()
+
+    # 1. Classifier handles "0-2 years of experience" without classifying as Mid-Level
+    lvl = SeniorityClassifier.classify_job_level("Backend Developer", "Requirements: 0-2 years of experience in .NET and SQL Server.")
+    assert lvl == "Junior / Entry-Level", f"Expected Junior / Entry-Level for 0-2 yrs, got {lvl}"
+
+    # 2. DotNet / Backend candidate from Cairo should get relevant roles & NO German/French listings
+    dotnet_cand = ResumeProfile(
+        personal_info=PersonalInfo(full_name="Farah Hamdy", location="Cairo, Egypt"),
+        primary_domain="Backend Engineering",
+        seniority_level="Entry-Level / Intern",
+        total_years_experience=0.0,
+        normalized_skills_flat=["csharp", "dotnet", "asp.net core", "sql server", "entity framework core", "rest api"],
+        languages=[LanguageItem(language="Arabic", proficiency="Native"), LanguageItem(language="English", proficiency="Good")]
+    )
+    dotnet_matches = matcher.retrieve_candidates(dotnet_cand, top_k=5)
+    assert len(dotnet_matches) > 0
+    for j in dotnet_matches:
+        assert "(m/w/d)" not in j.job_title.lower(), f"Foreign German posting leaked: {j.job_title}"
+        assert "senior" not in j.job_title.lower(), f"Senior posting leaked to Entry-Level candidate: {j.job_title}"
+
+    # 3. Mobile / Flutter candidate
+    flutter_cand = ResumeProfile(
+        personal_info=PersonalInfo(full_name="Ali Mobile", location="Cairo, Egypt"),
+        primary_domain="Mobile Development",
+        seniority_level="Junior",
+        total_years_experience=1.0,
+        normalized_skills_flat=["flutter", "dart", "firebase", "bloc", "rest api"]
+    )
+    flutter_matches = matcher.retrieve_candidates(flutter_cand, top_k=5)
+    assert len(flutter_matches) > 0
+    for j in flutter_matches:
+        assert "senior" not in j.job_title.lower()
+
+    print("  ✅ Egyptian market domains (.NET, Flutter), 0-2yr classifier & language filter verified!")
+
+
 if __name__ == "__main__":
     test_capability_matching()
+    test_egyptian_market_domains_and_filtering()

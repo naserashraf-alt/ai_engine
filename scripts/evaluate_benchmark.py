@@ -62,11 +62,12 @@ def build_benchmark_profiles() -> List[ResumeProfile]:
 
 def run_benchmark(top_k: int = 5):
     print("=" * 80)
-    print("📊 CAREERAI SYSTEM BENCHMARK & QUANTITATIVE EVALUATION REPORT")
+    print("📊 MASARAK (مسارك) SYSTEM BENCHMARK & QUANTITATIVE EVALUATION REPORT")
     print("   Prepared for Graduation Project Academic Defense & Evaluation")
     print("=" * 80)
 
     matcher = JobMatcher()
+    matcher._ensure_neural_index()
     profiles = build_benchmark_profiles()
 
     total_precision = 0.0
@@ -133,7 +134,7 @@ def run_benchmark(top_k: int = 5):
     print(f"  • Domain Precision@5  : {avg_prec:.1f}% (Virtually eliminates cross-domain noise)")
     print(f"  • Mean Reciprocal Rank: {avg_mrr:.3f} (Top recommendation is #1 fit)")
     print(f"  • End-to-End Latency  : {avg_latency:.2f} ms (Sub-second real-time responsiveness)")
-    print("  • Search Architecture : SQLite FTS5 + TF-IDF Vector Similarity + Reciprocal Rank Fusion (RRF)")
+    print("  • Search Architecture : SQLite FTS5 + all-MiniLM-L6-v2 (ONNX) + TF-IDF + RRF")
     print("=" * 80 + "\n")
 
 

@@ -72,15 +72,19 @@ class SeniorityClassifier:
             for match in pat.finditer(search_target):
                 try:
                     yrs = float(match.group(1))
-                    # Sanity check: Realistic individual experience requirement is between 0 and 20 years
-                    if 0.5 <= yrs <= 20.0:
+                    # Sanity check: 0-20 years covers "0-2 years of experience" for fresh grads/juniors
+                    if 0.0 <= yrs <= 20.0:
                         found_years.append(yrs)
                 except (ValueError, IndexError):
                     continue
 
         if found_years:
-            # Return the minimum stated requirement (e.g. if both 3 and 5 are mentioned)
+            # Return the minimum stated requirement (e.g. if both 0 and 2 or 3 and 5 are mentioned)
             return min(found_years)
+
+        # Check explicit fresh graduate / entry-level phrasing inside description
+        if re.search(r'\b(fresh graduate|no prior experience|entry[- ]level|0[-– ]+2\s*years?)\b', search_target, re.IGNORECASE):
+            return 0.0
 
         return None
 

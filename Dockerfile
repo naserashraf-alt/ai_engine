@@ -1,5 +1,5 @@
 # =============================================================================
-# Dockerfile - CareerAI Engine Container
+# Dockerfile - Masarak (مسارك) AI Engine Container
 # =============================================================================
 
 FROM python:3.11-slim
@@ -30,14 +30,16 @@ RUN pip install --upgrade pip && \
 # Copy application codebase and dataset
 COPY . .
 
-# Ensure jobs.db is migrated if missing during build
-RUN python scripts/migrate_to_db.py || true
+# Hydrate SQLite DB if absent, build embeddings if missing, and pre-cache FastEmbed ONNX weights
+RUN python scripts/migrate_to_db.py || true && \
+    python -c "from fastembed import TextEmbedding; TextEmbedding('sentence-transformers/all-MiniLM-L6-v2')" && \
+    if [ ! -f data/processed/job_embeddings.npz ]; then python scripts/build_embeddings.py || true; fi
 
-# Expose Streamlit web dashboard port
-EXPOSE 8501
+# Expose Streamlit & FastAPI ports
+EXPOSE 8501 8000
 
 # Health check
-HEALTHCHECK CMD curl --fail http://localhost:8501/_stcore/health || exit 1
+HEALTHCHECK CMD curl --fail http://localhost:8000/health || exit 1
 
-# Launch CareerAI Streamlit Application
-CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+# Default to FastAPI Microservice (override command for Streamlit dashboard in docker-compose)
+CMD ["uvicorn", "src.api_server:app", "--host", "0.0.0.0", "--port", "8000"]

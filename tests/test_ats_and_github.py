@@ -19,6 +19,7 @@ from src.schemas import (
 )
 from src.ats_scorer import ATSCompatibilityScorer
 from src.github_verifier import GitHubProofOfWorkVerifier
+from src.agent_advisor import ATSSpecialistAgent
 
 
 def test_ats_compatibility_scorer():
@@ -89,7 +90,36 @@ def test_ats_compatibility_scorer():
     assert ats_result.overall_score >= 85.0, f"Expected ATS score >= 85%, got {ats_result.overall_score}"
     assert ats_result.grade in ["A+", "A"]
     assert len(ats_result.strengths) >= 3
-    print("  ✅ ATS Compatibility Scorer passed with flying colors!")
+
+    # Test Targeted Job ATS Keyword Match
+    targeted_ats = ATSCompatibilityScorer.evaluate(
+        strong_profile,
+        target_job_description="We are hiring an AI Engineer experienced in Python, PyTorch, FastAPI, Docker, and Apache Kafka."
+    )
+    assert targeted_ats.targeted_job_match is not None
+    assert "python" in targeted_ats.targeted_job_match.matched_keywords
+    assert "apache kafka" in targeted_ats.targeted_job_match.missing_keywords
+
+    # Test Dynamic ATS Makeovers (must NOT leak Medallion/Snowflake into Flutter profiles)
+    flutter_profile = ResumeProfile(
+        personal_info=PersonalInfo(full_name="Omar Mobile", headline="Junior Flutter Developer"),
+        primary_domain="Mobile Development",
+        normalized_skills_flat=["flutter", "dart", "firebase", "bloc"],
+        projects=[
+            ProjectItem(
+                title="Talabat Clone App",
+                description="Built food delivery mobile app with real-time tracking.",
+                technologies=["Flutter", "Dart", "Firebase"]
+            )
+        ]
+    )
+    makeovers = ATSSpecialistAgent.generate_makeovers(flutter_profile, [])
+    assert len(makeovers) == 1
+    assert "Talabat Clone App" in makeovers[0].after_bullet
+    assert "Snowflake" not in makeovers[0].after_bullet
+    assert "255 UK households" not in makeovers[0].after_bullet
+
+    print("  ✅ ATS Compatibility Scorer, Targeted Match & Dynamic Makeovers passed!")
 
 
 def test_github_verifier_parsing():

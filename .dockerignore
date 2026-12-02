@@ -1,0 +1,33 @@
+# Secrets & local environment
+.env
+*.env
+!.env.example
+
+# Git & test/cache artifacts
+.git
+.gitignore
+.pytest_cache
+__pycache__
+*.py[cod]
+*$py.class
+*.log
+
+# Virtual environments
+venv
+.venv
+env
+ai_engine_venv
+
+# SQLite local runtime files (auto-bootstrapped from jobs_dataset.json or bind-mounted)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+data/processed/jobs.db
+data/database/*.sql
+
+# Documentation binaries not needed inside runtime image
+*.docx
+*.pdf
+!data/sample_cvs/*.pdf

@@ -46,6 +46,6 @@ for _d in [DATA_DIR, PROCESSED_DIR, BY_COUNTRY_DIR, SAMPLE_CVS_DIR, EXTRACTED_CV
 # AI Provider Settings
 DEFAULT_AI_PROVIDER = os.getenv("AI_PROVIDER", "gemini").lower()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-pro")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o")

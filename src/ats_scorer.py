@@ -12,10 +12,17 @@ Purpose:
 """
 
 import re
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from pydantic import BaseModel, Field
 
 from src.schemas import ResumeProfile
+from src.skills_ontology import SkillOntology
+
+
+class TargetedJobATSResult(BaseModel):
+    keyword_match_score: float = Field(description="Job-specific ATS keyword match percentage (0-100)")
+    matched_keywords: List[str] = Field(default_factory=list, description="Required job keywords found in resume")
+    missing_keywords: List[str] = Field(default_factory=list, description="Keywords from job description missing in resume")
 
 
 class ATSScoreBreakdown(BaseModel):
@@ -33,23 +40,78 @@ class ATSScoreResult(BaseModel):
     strengths: List[str] = Field(default_factory=list, description="Compliant elements identified")
     improvements: List[str] = Field(default_factory=list, description="Actionable recommendations to improve score")
     breakdown: ATSScoreBreakdown = Field(description="Category breakdown scores")
+    targeted_job_match: Optional[TargetedJobATSResult] = Field(default=None, description="Optional job-specific ATS keyword alignment")
 
 
 class ATSCompatibilityScorer:
     """Enterprise ATS Parsing and Compliance Analyzer."""
 
+    # Supports past, present, and continuous tenses (e.g., for current roles)
     ACTION_VERBS = {
-        "architected", "engineered", "developed", "spearheaded", "orchestrated",
-        "implemented", "optimized", "accelerated", "reduced", "increased",
-        "designed", "streamlined", "deployed", "scaled", "delivered",
-        "automated", "managed", "led", "established", "formulated",
-        "collaborated", "built", "maintained", "analyzed", "resolved"
+        "architect", "architected", "architecting",
+        "engineer", "engineered", "engineering",
+        "develop", "developed", "developing",
+        "spearhead", "spearheaded", "spearheading",
+        "orchestrate", "orchestrated", "orchestrating",
+        "implement", "implemented", "implementing",
+        "optimize", "optimized", "optimizing",
+        "accelerate", "accelerated", "accelerating",
+        "reduce", "reduced", "reducing",
+        "increase", "increased", "increasing",
+        "design", "designed", "designing",
+        "streamline", "streamlined", "streamlining",
+        "deploy", "deployed", "deploying",
+        "scale", "scaled", "scaling",
+        "deliver", "delivered", "delivering",
+        "automate", "automated", "automating",
+        "manage", "managed", "managing",
+        "lead", "led", "leading",
+        "establish", "established", "establishing",
+        "formulate", "formulated", "formulating",
+        "collaborate", "collaborated", "collaborating",
+        "build", "built", "building",
+        "maintain", "maintained", "maintaining",
+        "analyze", "analyzed", "analyzing",
+        "resolve", "resolved", "resolving",
+        "teach", "taught", "teaching", "mentored", "mentor", "mentoring"
     }
 
     @classmethod
-    def evaluate(cls, profile: ResumeProfile) -> ATSScoreResult:
+    def _evaluate_targeted_job(cls, profile: ResumeProfile, target_job_description: str) -> TargetedJobATSResult:
+        """Extracts canonical skills from a target job description and measures CV keyword alignment."""
+        jd_lower = target_job_description.lower()
+        searchable_terms = (
+            set(SkillOntology.CANONICAL_ALIASES.keys())
+            | set(SkillOntology.CANONICAL_ALIASES.values())
+            | set(SkillOntology.CORE_FOUNDATIONAL_SKILLS)
+        )
+        found_jd_skills: List[str] = []
+        for alias in sorted(searchable_terms, key=len, reverse=True):
+            if alias.startswith('.'):
+                pat = r'(?:^|[\s,/\(])' + re.escape(alias) + r'(?:\b|(?=[\s,/\)]))'
+            elif alias in ('c++', 'c#'):
+                pat = r'(?:^|[\s,/\(])' + re.escape(alias) + r'(?:$|[\s,/\).])'
+            else:
+                pat = r'\b' + re.escape(alias) + r'\b'
+            if re.search(pat, jd_lower):
+                found_jd_skills.append(SkillOntology.canonicalize(alias))
+
+        req_skills = list(dict.fromkeys(found_jd_skills))
+        if not req_skills:
+            return TargetedJobATSResult(keyword_match_score=100.0, matched_keywords=[], missing_keywords=[])
+
+        synergy = SkillOntology.evaluate_skill_synergy(profile.normalized_skills_flat, req_skills)
+        return TargetedJobATSResult(
+            keyword_match_score=synergy["synergy_score"],
+            matched_keywords=synergy["matched_skills"],
+            missing_keywords=synergy["missing_skills"]
+        )
+
+    @classmethod
+    def evaluate(cls, profile: ResumeProfile, target_job_description: Optional[str] = None) -> ATSScoreResult:
         """
-        Evaluates a parsed ResumeProfile and returns structured ATS evaluation.
+        Evaluates a parsed ResumeProfile (and optional target job description)
+        and returns structured ATS evaluation.
         """
         strengths = []
         improvements = []
@@ -107,10 +169,10 @@ class ATSCompatibilityScorer:
         for proj in profile.projects:
             achievements_text += " " + proj.description
 
-        words = achievements_text.lower().split()
+        words = set(re.findall(r'[a-z]+', achievements_text.lower()))
         
-        # Check action verbs
-        matched_verbs = [v for v in cls.ACTION_VERBS if v in words]
+        # Check action verbs (across past, present, and continuous tenses)
+        matched_verbs = sorted([v for v in cls.ACTION_VERBS if v in words])
         verb_score = min(50.0, len(matched_verbs) * 10.0)
         if len(matched_verbs) >= 3:
             strengths.append(f"Strong action verbs detected ({', '.join(matched_verbs[:3])}).")
@@ -181,17 +243,37 @@ class ATSCompatibilityScorer:
         # 5. Content Length & Reading Flow (Weight: 15%)
         # -------------------------------------------------------------
         meta = profile.extraction_metadata or {}
-        word_count = meta.get("word_count", len(achievements_text.split()) + 150)
+        if "word_count" in meta and meta["word_count"]:
+            word_count = int(meta["word_count"])
+        else:
+            full_text_parts = [
+                profile.professional_summary or "",
+                achievements_text,
+                " ".join(profile.normalized_skills_flat),
+                " ".join(f"{e.institution} {e.degree} {e.field_of_study or ''}" for e in profile.education)
+            ]
+            word_count = len(" ".join(full_text_parts).split())
 
-        if 300 <= word_count <= 1100:
+        if 200 <= word_count <= 1100:
             length_score = 100.0
             strengths.append(f"Balanced document length (~{word_count} words).")
-        elif word_count < 300:
+        elif word_count < 200:
             length_score = 65.0
             improvements.append("Your resume appears brief; elaborate on responsibilities and project outcomes.")
         else:
             length_score = 75.0
             improvements.append("Consider condensing resume content to maintain a tight 1-2 page executive format.")
+
+        # -------------------------------------------------------------
+        # 6. Optional Job-Specific Targeted Keyword Alignment
+        # -------------------------------------------------------------
+        targeted_res: Optional[TargetedJobATSResult] = None
+        if target_job_description and target_job_description.strip():
+            targeted_res = cls._evaluate_targeted_job(profile, target_job_description)
+            if targeted_res.missing_keywords:
+                improvements.append(
+                    f"For the target job, consider adding verifiable experience with: {', '.join(targeted_res.missing_keywords[:5])}."
+                )
 
         # -------------------------------------------------------------
         # Composite Calculation
@@ -235,5 +317,6 @@ class ATSCompatibilityScorer:
             verdict=verdict,
             strengths=strengths,
             improvements=improvements,
-            breakdown=breakdown
+            breakdown=breakdown,
+            targeted_job_match=targeted_res
         )

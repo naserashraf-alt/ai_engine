@@ -1,20 +1,23 @@
 {
-  "total_jobs": 2544,
-  "total_remote_jobs": 1918,
+  "total_jobs": 2902,
+  "total_remote_jobs": 1989,
+  "total_egypt_jobs": 685,
+  "total_saudi_jobs": 158,
+  "total_uae_jobs": 131,
+  "total_gulf_jobs": 289,
   "files_breakdown": {
-    "jobs_egypt.json": 515,
-    "jobs_saudi_arabia.json": 121,
-    "jobs_uae.json": 39,
-    "jobs_germany.json": 30,
-    "jobs_united_kingdom.json": 157,
-    "jobs_france.json": 123,
-    "jobs_switzerland.json": 117,
-    "jobs_netherlands.json": 141,
-    "jobs_usa.json": 367,
-    "jobs_global_remote.json": 934,
-    "jobs_other_international.json": 0,
-    "jobs_all_remote.json": 1918,
-    "jobs_gulf_region.json": 160
-  },
-  "exported_at": "2026-11-27T19:51:10.565971"
+    "jobs_all_remote.json": 1989,
+    "jobs_gulf_region.json": 289,
+    "jobs_egypt.json": 685,
+    "jobs_saudi_arabia.json": 158,
+    "jobs_uae.json": 131,
+    "jobs_germany.json": 29,
+    "jobs_united_kingdom.json": 146,
+    "jobs_france.json": 81,
+    "jobs_switzerland.json": 58,
+    "jobs_netherlands.json": 130,
+    "jobs_usa.json": 480,
+    "jobs_global_remote.json": 1004,
+    "jobs_other_international.json": 0
+  }
 }

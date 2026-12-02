@@ -96,7 +96,7 @@ def map_sqlite_to_tsql_type(col_name: str, col_type: str, is_pk: bool) -> str:
 def generate_sqlserver_script(
     sqlite_db_path: str,
     output_sql_path: str,
-    db_name: str = "CareerAI"
+    db_name: str = "Masarak"
 ) -> str:
     """Dynamically reads all SQLite tables and generates a full T-SQL script for SSMS."""
     if not os.path.exists(sqlite_db_path):
@@ -119,7 +119,7 @@ def generate_sqlserver_script(
 
     lines = []
     lines.append(f"""-- =============================================================================
--- CareerAI Master Microsoft SQL Server Setup & Data Migration Script
+-- Masarak (مسارك) Master Microsoft SQL Server Setup & Data Migration Script
 -- Generated at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
 -- Ready to run directly in SQL Server Management Studio (SSMS) [Press F5]
 -- =============================================================================
@@ -216,7 +216,7 @@ GO
         if has_id_pk:
             lines.append(f"SET IDENTITY_INSERT dbo.[{table}] OFF;\nGO\n")
 
-    lines.append("""PRINT '🎉 CONGRATULATIONS! Entire CareerAI database is successfully loaded in Microsoft SQL Server!';
+    lines.append("""PRINT '🎉 CONGRATULATIONS! Entire Masarak (مسارك) database is successfully loaded in Microsoft SQL Server!';
 PRINT '💡 Try running: SELECT TOP 10 * FROM dbo.[jobs] ORDER BY id;';
 """)
 
@@ -235,7 +235,7 @@ PRINT '💡 Try running: SELECT TOP 10 * FROM dbo.[jobs] ORDER BY id;';
 def direct_push_to_sqlserver(
     sqlite_db_path: str,
     server: str = "localhost",
-    db_name: str = "CareerAI",
+    db_name: str = "Masarak",
     trusted_connection: bool = True,
     username: str = None,
     password: str = None
@@ -271,7 +271,7 @@ def direct_push_to_sqlserver(
     conn_target = pyodbc.connect(target_conn_str, autocommit=True)
     cur = conn_target.cursor()
 
-    temp_sql = os.path.join(project_root, "data", "database", "CareerAI_SqlServer_Setup.sql")
+    temp_sql = os.path.join(project_root, "data", "database", "Masarak_SqlServer_Setup.sql")
     generate_sqlserver_script(sqlite_db_path, temp_sql, db_name=db_name)
 
     print(f"🚀 Streaming batches to Microsoft SQL Server [{server}]...")
@@ -299,15 +299,15 @@ def direct_push_to_sqlserver(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Export SQLite to Microsoft SQL Server")
+    parser = argparse.ArgumentParser(description="Export SQLite to Microsoft SQL Server (Masarak)")
     parser.add_argument("--server", type=str, default=None, help="SQL Server instance name (e.g. localhost, .\\SQLEXPRESS)")
-    parser.add_argument("--database", type=str, default="CareerAI", help="Target database name (default: CareerAI)")
+    parser.add_argument("--database", type=str, default="Masarak", help="Target database name (default: Masarak)")
     parser.add_argument("--output", type=str, default=None, help="Output .sql file path")
 
     args = parser.parse_args()
 
     sqlite_db = os.path.join(project_root, "data", "processed", "jobs.db")
-    sql_out = args.output or os.path.join(project_root, "data", "database", "CareerAI_SqlServer_Setup.sql")
+    sql_out = args.output or os.path.join(project_root, "data", "database", "Masarak_SqlServer_Setup.sql")
 
     if args.server:
         direct_push_to_sqlserver(sqlite_db, server=args.server, db_name=args.database)

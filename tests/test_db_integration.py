@@ -93,6 +93,31 @@ def test_db_integration():
         print(f"      • {c.job_title} @ {c.company} | Skills: {c.required_skills[:3]}")
 
     print("\n" + "=" * 75)
+    print("⚡ 5. Senior DE Projection + Bulk Query + In-Memory Read Cache Speed Test")
+    print("=" * 75)
+    t0 = time.time()
+    cold_jobs = db.get_jobs_for_matching()
+    cold_ms = (time.time() - t0) * 1000.0
+    assert len(cold_jobs) >= 2000
+    assert "original_description" not in cold_jobs[0], "Projection should omit heavy original_description blob"
+
+    t0 = time.time()
+    warm_jobs = db.get_jobs_for_matching()
+    warm_ms = (time.time() - t0) * 1000.0
+    assert len(warm_jobs) == len(cold_jobs)
+    assert warm_ms < 20.0, f"In-memory read cache should be < 20ms, got {warm_ms:.2f}ms"
+
+    changes = db.get_changed_jobs_since("2020-01-01 00:00:00", limit=5)
+    assert len(changes) >= 1
+    sig1 = db.compute_signature_hash("Junior .NET Developer", "Masarak Tech")
+    sig2 = db.compute_signature_hash("Junior .NET Developer!", "masarak tech")
+    assert sig1 == sig2 and len(sig1) == 16
+
+    print(f"  ├ Cold Projected Bulk Query ({len(cold_jobs)} jobs): {cold_ms:.2f} ms")
+    print(f"  ├ Warm Cached Read ({len(warm_jobs)} jobs): {warm_ms:.4f} ms")
+    print("  └ Incremental CDC Sync & Signature Hash Deduplication verified!")
+
+    print("\n" + "=" * 75)
     print("✅ All database and integration benchmarks passed successfully (100%)!")
     print("=" * 75 + "\n")
 

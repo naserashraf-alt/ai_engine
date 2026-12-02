@@ -112,7 +112,7 @@ class ExportManager:
 
         # Document Title
         title_p = doc.add_paragraph()
-        run_title = title_p.add_run(f"CareerAI Executive Dossier: {cand_name}")
+        run_title = title_p.add_run(f"Masarak (مسارك) Executive Dossier: {cand_name}")
         run_title.font.size = Pt(22)
         run_title.font.bold = True
         run_title.font.color.rgb = RGBColor(15, 23, 42)

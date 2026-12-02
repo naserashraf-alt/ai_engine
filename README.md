@@ -12,10 +12,10 @@ flowchart TD
     Reader --> Extractor["🤖 AI Resume Extractor (Gemini Pro / Multimodal OCR / Fallback)"]
     Extractor --> Profile["📊 Verified Pydantic V2 Resume Profile"]
     
-    subgraph HybridMatching ["⚡ Hybrid Matching Engine (< 60ms)"]
-        Profile --> Sparse["⚡ Sparse BM25 / FTS5 Full-Text Filter"]
+    subgraph HybridMatching ["⚡ Hybrid Matching Engine"]
+        Profile --> Sparse["⚡ Sparse SQLite FTS5 & Symbol Filter"]
         Profile --> Ontology["🧬 Skill Graph Ontology (Exact + Implied + Sibling)"]
-        Profile --> Dense["🧠 Dense Vector Semantic Similarity (TF-IDF Cosine)"]
+        Profile --> Dense["🧠 Neural Embeddings (all-MiniLM-L6-v2) + TF-IDF"]
         Sparse --> RRF["🎯 Reciprocal Rank Fusion (RRF)"]
         Ontology --> RRF
         Dense --> RRF
@@ -44,12 +44,12 @@ flowchart TD
 
 The system was evaluated against standard technical benchmarks across major engineering domains:
 
-| Domain Tested | Precision@5 (%) | First Hit Rank | Mean Reciprocal Rank (MRR) | Query Latency |
-| :--- | :---: | :---: | :---: | :---: |
-| **AI / Machine Learning** | **100.0%** | Rank 1 | **1.000** | ~240 ms |
-| **Frontend Engineering** | **100.0%** | Rank 1 | **1.000** | ~180 ms |
-| **Backend Engineering** | **100.0%** | Rank 1 | **1.000** | ~220 ms |
-| **Overall System Average** | **100.0%** | **Rank 1** | **1.000** | **~230 ms** |
+| Domain Tested | Precision@5 (%) | First Hit Rank | Mean Reciprocal Rank (MRR) |
+| :--- | :---: | :---: | :---: |
+| **AI / Machine Learning** | **100.0%** | Rank 1 | **1.000** |
+| **Frontend Engineering** | **100.0%** | Rank 1 | **1.000** |
+| **Backend Engineering** | **100.0%** | Rank 1 | **1.000** |
+| **Overall System Average** | **100.0%** | **Rank 1** | **1.000** |
 
 *To reproduce benchmark results:*
 ```bash
@@ -60,10 +60,10 @@ python scripts/evaluate_benchmark.py
 
 ## 🌟 Key Innovations & Engineering Highlights
 
-1. **Hybrid Retrieval (Sparse + Dense + RRF):**
+1. **Hybrid Retrieval (Sparse + Neural + RRF):**
    - Eliminates cross-domain noise using strict word-boundary regex domain gating.
-   - Leverages SQLite FTS5 for sub-millisecond sparse text filtering.
-   - Computes continuous TF-IDF cosine similarity for semantic nuance.
+   - Leverages SQLite FTS5 + symbol-safe matching (`.NET`, `C++`, `C#`, `front-end`).
+   - Blends **`all-MiniLM-L6-v2` (FastEmbed ONNX)** neural similarity with TF-IDF cosine similarity.
    - Fuses rankings using **Reciprocal Rank Fusion ($k=60$)**.
 
 2. **Skill Graph Ontology (`src/skills_ontology.py`):**
@@ -92,7 +92,8 @@ ai_engine/
 ├── data/
 │   ├── processed/
 │   │   ├── jobs.db                    # SQLite Database with FTS5 Full-Text Search
-│   │   ├── jobs_dataset.json          # 3,432 Active Live Tech Jobs
+│   │   ├── jobs_dataset.json          # Verified Active Tech Jobs (Egypt, Gulf & Remote)
+│   │   ├── job_embeddings.npz         # Precomputed 384-d all-MiniLM-L6-v2 Vectors
 │   │   └── by_country/                # Geographic partition JSON files
 │   └── sample_cvs/                    # Test Resumes (PDF & DOCX)
 ├── src/
@@ -130,23 +131,31 @@ ai_engine/
    pip install -r requirements.txt
    ```
 
-2. **(Optional) Configure API Keys in `.env`:**
+2. **(Optional) Configure Environment in `.env` (copy `.env.example`):**
    ```env
    GEMINI_API_KEY=your_gemini_api_key_here
-   GEMINI_MODEL=gemini-2.5-pro
+   GEMINI_MODEL=gemini-3.8-flash
    AI_PROVIDER=gemini
+   MASARAK_API_KEY=
+   WEBHOOK_SECRET=
+   MATCHING_DIRECT_CALLBACK_URL=http://localhost:5000/internal/matching/direct/completed
+   MATCHING_SCRAPED_CALLBACK_URL=http://localhost:5000/internal/matching/scraped/completed
    ```
 
-3. **Verify Database:**
+3. **Build Database & Neural Embeddings (if needed):**
    ```bash
    python scripts/migrate_to_db.py
+   python scripts/build_embeddings.py
    ```
 
-4. **Launch Streamlit Dashboard:**
+4. **Launch FastAPI Backend Microservice (`:8000`) &/or Streamlit Dashboard (`:8501`):**
    ```bash
+   # Launch FastAPI Microservice for .NET Integration (Swagger at http://localhost:8000/docs)
+   python run_api.py
+
+   # Or launch Streamlit Dashboard (http://localhost:8501)
    streamlit run app.py
    ```
-   Open your browser at `http://localhost:8501`.
 
 ---
 
@@ -163,12 +172,9 @@ Access the application at `http://localhost:8501`.
 ## 🧪 Running Automated Tests
 
 ```bash
-# Test 1: Database & FTS5 Search Integration
-python tests/test_db_integration.py
+# Full Automated Pytest Suite (API, DB, ATS, Extractor, Domain Matching)
+pytest -v
 
-# Test 2: Seniority & Capability Matching Tests
-python tests/test_seniority_matching.py
-
-# Test 3: Academic Quantitative Benchmark
+# Academic Quantitative Benchmark
 python scripts/evaluate_benchmark.py
 ```

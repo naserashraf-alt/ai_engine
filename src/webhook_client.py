@@ -1,20 +1,19 @@
 """
 =============================================================================
-src/webhook_client.py - Asynchronous Webhook Dispatcher for CareerK Backend
+src/webhook_client.py - Asynchronous Webhook Dispatcher for Masarak Backend
 =============================================================================
 
 Purpose:
-- Dispatches matching completion callbacks to the Core NestJS backend server.
-- Supports both Direct Job matching and Scraped Jobs matching notifications.
-- Strictly adheres to the payload contracts documented in matching_api.md.
+- Dispatches matching completion callbacks to the Core Backend server (.NET / NestJS).
+- Supports both Direct Job matching and Scraped Jobs matching notifications
+  including full ranked match payloads.
 =============================================================================
 """
 
 import os
 import sys
-import time
 import httpx
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 from datetime import datetime, timezone
 
 # Ensure UTF-8 output on Windows
@@ -22,24 +21,26 @@ if sys.platform == "win32":
     sys.stdout.reconfigure(encoding='utf-8')
 
 
-class CareerkWebhookClient:
-    """Client for dispatching asynchronous callbacks to careerk NestJS backend."""
+class MasarakWebhookClient:
+    """Client for dispatching asynchronous callbacks to Masarak Core Backend."""
 
     def __init__(
         self,
         direct_callback_url: Optional[str] = None,
         scraped_callback_url: Optional[str] = None,
-        timeout_seconds: float = 10.0
+        timeout_seconds: float = 10.0,
+        webhook_secret: Optional[str] = None
     ):
         self.direct_callback_url = direct_callback_url or os.getenv(
             "MATCHING_DIRECT_CALLBACK_URL",
-            "http://localhost:3000/internal/matching/direct/completed"
+            "http://localhost:5000/internal/matching/direct/completed"
         )
         self.scraped_callback_url = scraped_callback_url or os.getenv(
             "MATCHING_SCRAPED_CALLBACK_URL",
-            "http://localhost:3000/internal/matching/scraped/completed"
+            "http://localhost:5000/internal/matching/scraped/completed"
         )
         self.timeout_seconds = timeout_seconds
+        self.webhook_secret = (webhook_secret if webhook_secret is not None else os.getenv("WEBHOOK_SECRET", "")).strip()
 
     async def send_direct_completed(
         self,
@@ -48,13 +49,14 @@ class CareerkWebhookClient:
         processed_candidates: int,
         upserted_matches: int,
         started_at: datetime,
-        finished_at: Optional[datetime] = None
+        finished_at: Optional[datetime] = None,
+        matches: Optional[List[Dict[str, Any]]] = None
     ) -> Dict[str, Any]:
         """
         Sends success callback to POST /internal/matching/direct/completed
         """
         finished = finished_at or datetime.now(timezone.utc)
-        payload = {
+        payload: Dict[str, Any] = {
             "type": "direct",
             "status": "completed",
             "jobId": str(job_id),
@@ -65,6 +67,8 @@ class CareerkWebhookClient:
             "startedAt": started_at.isoformat(),
             "finishedAt": finished.isoformat()
         }
+        if matches is not None:
+            payload["matches"] = matches
 
         return await self._post_callback(self.direct_callback_url, payload)
 
@@ -101,13 +105,15 @@ class CareerkWebhookClient:
         processed_candidates: int,
         upserted_matches: int,
         started_at: datetime,
-        finished_at: Optional[datetime] = None
+        finished_at: Optional[datetime] = None,
+        job_seeker_id: Optional[str] = None,
+        matches: Optional[List[Dict[str, Any]]] = None
     ) -> Dict[str, Any]:
         """
         Sends success callback to POST /internal/matching/scraped/completed
         """
         finished = finished_at or datetime.now(timezone.utc)
-        payload = {
+        payload: Dict[str, Any] = {
             "type": "scraped",
             "status": "completed",
             "since": since.isoformat(),
@@ -119,12 +125,18 @@ class CareerkWebhookClient:
             "startedAt": started_at.isoformat(),
             "finishedAt": finished.isoformat()
         }
+        if job_seeker_id:
+            payload["jobSeekerId"] = str(job_seeker_id)
+        if matches is not None:
+            payload["matches"] = matches
 
         return await self._post_callback(self.scraped_callback_url, payload)
 
     async def _post_callback(self, url: str, payload: Dict[str, Any]) -> Dict[str, Any]:
-        """Sends HTTP POST with error handling and logging."""
+        """Sends HTTP POST with optional X-Webhook-Secret auth, error handling, and logging."""
         headers = {"Content-Type": "application/json"}
+        if self.webhook_secret:
+            headers["X-Webhook-Secret"] = self.webhook_secret
         try:
             async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
                 resp = await client.post(url, json=payload, headers=headers)
@@ -137,8 +149,12 @@ class CareerkWebhookClient:
                         "error": resp.text
                     }
         except httpx.ConnectError:
-            print(f"ℹ️ [Webhook Notice]: Careerk backend at {url} is not currently running. Callback logged safely.")
+            print(f"ℹ️ [Webhook Notice]: Masarak backend at {url} is not currently running. Callback logged safely.")
             return {"status": "backend_offline", "url": url}
         except Exception as e:
             print(f"⚠️ [Webhook Error]: Failed to post callback to {url}: {e}")
             return {"status": "error", "message": str(e)}
+
+
+# Backward compatibility alias
+CareerkWebhookClient = MasarakWebhookClient

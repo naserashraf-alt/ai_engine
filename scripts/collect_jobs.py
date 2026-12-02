@@ -1011,13 +1011,18 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"⚠️ Note: Partitioning skipped or encountered: {e}")
 
-    # 6. Upsert to SQLite Database
+    # 6. Upsert to SQLite Database & Refresh Neural Embeddings
     db_path = os.path.join(output_dir, "jobs.db")
     try:
         from src.database import JobsDatabase
         db = JobsDatabase(db_path)
         new_cnt, upd_cnt = db.bulk_import_jobs(final_jobs, show_progress=False)
         print(f"🗄️ [DB UPDATE] SQLite database synced: {new_cnt} new, {upd_cnt} updated ({db_path})")
+        try:
+            from scripts.build_embeddings import main as rebuild_embeddings
+            rebuild_embeddings()
+        except Exception as emb_err:
+            print(f"⚠️ Note: Embedding rebuild skipped: {emb_err}")
     except Exception as e:
         print(f"⚠️ Note: SQLite sync skipped: {e}")
 
