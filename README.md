@@ -88,35 +88,43 @@ python scripts/evaluate_benchmark.py
 ## 📂 Project Directory Structure
 
 ```text
-ai_engine/
+ai_engine-main/
+├── app.py                             # Streamlit Executive Dashboard Entrypoint (:8501)
+├── run_api.py                         # FastAPI Microservice Launcher (:8000)
+├── config.py                          # Central Paths & Env Config
+├── requirements.txt                   # Complete Python Dependencies
+├── Dockerfile / docker-compose.yml    # Production Container Deployment
+├── docs/                              # Architecture, Arabic Docs, Thesis & .NET Integration Guide
+│   └── DOTNET_BACKEND_INTEGRATION.md  # Full C# DTOs, HttpClient & Webhook Contract
 ├── data/
 │   ├── processed/
-│   │   ├── jobs.db                    # SQLite Database with FTS5 Full-Text Search
+│   │   ├── jobs.db                    # SQLite Database with FTS5 (Auto-Bootstrapped)
 │   │   ├── jobs_dataset.json          # Verified Active Tech Jobs (Egypt, Gulf & Remote)
 │   │   ├── job_embeddings.npz         # Precomputed 384-d all-MiniLM-L6-v2 Vectors
 │   │   └── by_country/                # Geographic partition JSON files
 │   └── sample_cvs/                    # Test Resumes (PDF & DOCX)
 ├── src/
-│   ├── classifier.py                  # Context-Aware Seniority Classifier
-│   ├── skills_ontology.py             # 🧬 Skill Graph Ontology & Synergy Evaluator
-│   ├── matcher.py                     # ⚡ Hybrid Precision Matcher (FTS5 + TF-IDF + RRF)
-│   ├── agent_advisor.py               # 🧠 Multi-Agent Orchestrator (ATS, Roadmap, Outreach)
-│   ├── ai_extractor.py                # Multi-Provider Resume Extractor (Gemini / OpenAI / Fallback)
-│   ├── pdf_reader.py                  # Universal Document Parser (PDF & DOCX)
-│   ├── pdf_generator.py               # ReportLab Executive PDF Generator
-│   ├── export_manager.py              # 📁 Multi-Format Exporter (PDF, DOCX, MD, JSON)
-│   └── schemas.py                     # Pydantic V2 Strongly-Typed Contracts
+│   ├── api/                           # Modular FastAPI App (routes, schemas, security, services)
+│   ├── db/                            # Modular SQLite + FTS5 Layer (connection, jobs & candidates repos)
+│   ├── ui/                            # Modular Streamlit UI Components (matching, explorer, history)
+│   ├── ai_extractor.py                # Multi-Provider CV Extractor (Gemini 3.8/4 / OpenAI / Fallback)
+│   ├── matcher.py                     # Hybrid Precision Matcher (FastEmbed Neural + TF-IDF + RRF)
+│   ├── agent_advisor.py               # Multi-Agent Orchestrator (ATS, Roadmap, Outreach)
+│   ├── ats_scorer.py                  # Enterprise ATS & Target JD Scorer
+│   ├── cv_builder.py                  # ATS-Compliant Optimized CV Generator (PDF & DOCX)
+│   ├── interview_coach.py             # Project-Anchored Mock Interview Simulator
+│   ├── github_verifier.py             # Live GitHub Proof-of-Work & Open-Source Recommender
+│   └── schemas.py                     # Pydantic V2 Contracts & Resilient Gemini Helper
 ├── scripts/
-│   ├── evaluate_benchmark.py          # 📊 Academic Quantitative Benchmark Script
-│   ├── migrate_to_db.py               # Database Migration & FTS5 Index Builder
-│   └── collect_jobs.py                # Multi-Source Live Job Scraper
-├── tests/
-│   ├── test_db_integration.py         # Database & FTS5 Integrity Test Suite
-│   └── test_seniority_matching.py     # Seniority & Practical Capability Tests
-├── app.py                             # Modern Streamlit Executive Dashboard
-├── requirements.txt                   # Complete Python Dependencies
-├── Dockerfile                         # Production Docker Container Specification
-└── docker-compose.yml                 # Single-Command Deployment
+│   ├── cli/                           # Standalone CLI Tools (extract_cv.py, run_agent.py)
+│   ├── docs/                          # Academic PDF & DOCX Documentation Generators
+│   ├── archive/                       # Legacy One-Off Migration & Filter Scripts
+│   ├── build_embeddings.py            # Precompute all-MiniLM-L6-v2 ONNX Embeddings
+│   ├── clean_closed_jobs.py           # Async TTL Job Link Cleaner + O(1) Bulk Diff
+│   ├── collect_jobs.py                # Multi-Source Live Job Scraper
+│   ├── evaluate_benchmark.py          # Quantitative P@5 & MRR Benchmark
+│   └── migrate_to_db.py               # SQLite Migration & FTS5 Index Builder
+└── tests/                             # Full Pytest Verification Suite
 ```
 
 ---

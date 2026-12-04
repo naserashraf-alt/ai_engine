@@ -25,7 +25,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding='utf-8')
 
-project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if project_root not in sys.path:
     sys.path.append(project_root)
 

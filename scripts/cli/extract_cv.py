@@ -8,7 +8,7 @@ PURPOSE:
 - Print structured candidate cards and persist profiles directly to the candidates table in SQLite.
 
 EXECUTION:
-python extract_cv.py data/sample_cvs/Naser_Ashraf_Resume.pdf
+python scripts/cli/extract_cv.py data/sample_cvs/Naser_Ashraf_Resume.pdf
 =============================================================================
 """
 
@@ -22,8 +22,8 @@ from pathlib import Path
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding='utf-8')
 
-# Ensure ai_project root is in sys.path
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# Ensure project root is in sys.path (scripts/cli/ -> project root)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 

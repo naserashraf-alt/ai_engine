@@ -816,7 +816,8 @@ def create_document():
 
 if __name__ == '__main__':
     doc = create_document()
-    base_dir = os.path.dirname(os.path.abspath(__file__))
-    output_docx = os.path.join(base_dir, "Masarak_Graduation_Project_Documentation.docx")
+    base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    output_docx = os.path.join(base_dir, "docs", "Masarak_Graduation_Project_Documentation.docx")
+    os.makedirs(os.path.dirname(output_docx), exist_ok=True)
     doc.save(output_docx)
     print(f"Successfully generated DOCX at: {output_docx}")

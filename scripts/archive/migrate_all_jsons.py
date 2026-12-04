@@ -16,9 +16,9 @@ import shutil
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding='utf-8')
 
-# Include project root in sys.path
+# Include project root in sys.path (scripts/archive/ -> project root)
 scripts_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = os.path.abspath(os.path.join(scripts_dir, ".."))
+project_root = os.path.abspath(os.path.join(scripts_dir, "..", ".."))
 if project_root not in sys.path:
     sys.path.insert(0, project_root)
 if scripts_dir not in sys.path:

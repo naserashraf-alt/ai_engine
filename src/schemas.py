@@ -28,6 +28,7 @@ Dependencies:
 =============================================================================
 """
 
+import time
 from typing import List, Dict, Optional, Any
 from datetime import datetime, timezone
 import re
@@ -476,6 +477,9 @@ GEMINI_FALLBACK_MODELS = [
     "gemini-4-hydrogen",
 ]
 
+# Process-local circuit breaker: skips transiently overloaded (503/429) models for 120s
+_GEMINI_MODEL_COOLDOWN: Dict[str, float] = {}
+
 
 def generate_gemini_structured(
     client: Any,
@@ -486,8 +490,8 @@ def generate_gemini_structured(
 ) -> tuple[Any, str]:
     """
     Calls Google Gemini using official JSON Schema (`response_json_schema`, which supports
-    Pydantic Dict fields without additionalProperties errors) and transparently retries
-    transient 503/429/404 model spikes across fallback Gemini models.
+    Pydantic Dict fields without additionalProperties errors), enforces bounded timeouts,
+    and uses a 120s circuit breaker across fallback models on 503/429/404 spikes.
     Returns (validated_pydantic_instance, model_used).
     """
     from google.genai import types
@@ -496,12 +500,17 @@ def generate_gemini_structured(
         response_mime_type="application/json",
         response_json_schema=response_model.model_json_schema(),
         temperature=temperature,
+        http_options=types.HttpOptions(timeout=25000),
     )
 
-    candidates: List[str] = []
+    now = time.time()
+    ordered: List[str] = []
     for m in [primary_model] + GEMINI_FALLBACK_MODELS:
-        if m and m not in candidates:
-            candidates.append(m)
+        if m and m not in ordered:
+            ordered.append(m)
+
+    healthy = [m for m in ordered if _GEMINI_MODEL_COOLDOWN.get(m, 0.0) <= now]
+    candidates = healthy or ordered
 
     last_exc: Optional[Exception] = None
     for idx, model_name in enumerate(candidates):
@@ -516,7 +525,12 @@ def generate_gemini_structured(
         except Exception as exc:
             last_exc = exc
             err_str = str(exc)
-            is_retryable = any(code in err_str for code in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "404", "NOT_FOUND"))
+            is_retryable = any(
+                code in err_str
+                for code in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "404", "NOT_FOUND", "timed out", "Timeout")
+            )
+            if is_retryable:
+                _GEMINI_MODEL_COOLDOWN[model_name] = time.time() + 120.0
             if not is_retryable or idx == len(candidates) - 1:
                 raise
     raise last_exc  # pragma: no cover
